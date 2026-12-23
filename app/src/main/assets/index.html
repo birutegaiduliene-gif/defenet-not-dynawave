@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DYNAWAVE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131c;color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}button{border:0;border-radius:10px;padding:13px;font-weight:bold;cursor:pointer}
+input{width:100%;padding:12px;margin:6px 0;background:#10131c;color:white;border:1px solid #46516a;border-radius:8px}
+#menu,#auth{max-width:850px;margin:auto;padding:18px}header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.logo{background:#f5ca28;color:#111;width:48px;height:48px;display:grid;place-items:center;border-radius:10px;font-size:27px;font-weight:900}
+h1{margin:0;letter-spacing:2px}.sub,.note{color:#aeb6c9;font-size:12px}.sub{margin-top:5px;letter-spacing:2px}
+.panel{background:#1c2231;border-radius:18px;padding:18px;margin-bottom:15px}
+.hero{background:linear-gradient(135deg,#f5ca28,#f39b32);color:#171717;padding:22px;border-radius:14px;margin-bottom:18px}
+.hero h2{font-size:28px;margin:0 0 8px}.primary{background:#171717;color:#f5ca28;width:100%;font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:#303950;color:white;text-align:left;min-height:80px}
+.tile span{display:block;font-size:27px;margin-bottom:8px}.tile small{display:block;color:#c4ccdc;margin-top:7px;font-weight:normal}
+nav{display:flex;justify-content:space-around;color:#f5ca28;padding:20px 0}nav span{cursor:pointer}.hidden{display:none!important}
+#game{display:none;position:fixed;inset:0;background:#8bc7ef;overflow:hidden}
+#game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:absolute;z-index:5;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+#top button{pointer-events:auto;background:#171a22;color:white;padding:10px}
+#hud{position:absolute;z-index:4;top:58px;left:12px;background:#151923d9;padding:10px;border-radius:9px;pointer-events:none;font-weight:bold;max-width:220px}
+#gameDymands{color:#f5ca28}#gameAdminButton{pointer-events:auto;margin-top:8px;padding:8px;background:#f5ca28;color:#111;font-size:12px}#gameAdminPanel{position:absolute;z-index:8;top:150px;left:12px;width:min(300px,calc(100% - 24px));background:#151923f2;padding:14px;border:1px solid #f5ca28;border-radius:12px;pointer-events:auto}#gameAdminPanel input{margin:5px 0}#gameAdminPanel button{margin-top:5px}
+#cross{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;pointer-events:none}
+#controls{position:absolute;z-index:4;bottom:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#joystick{width:132px;height:132px;border-radius:50%;background:#15192385;border:3px solid #ffffff70;position:relative;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:54px;height:54px;border-radius:50%;left:36px;top:36px;background:#f5ca28;border:3px solid #fff8;pointer-events:none}
+#controls button{pointer-events:auto;background:#151923d9;color:white;touch-action:none}
+#shoot{background:#e94c3d!important;border-radius:50%;width:76px;height:76px}
+#status{position:absolute;z-index:4;top:45%;left:10%;right:10%;text-align:center;font-size:20px;font-weight:bold;text-shadow:0 2px 4px black;pointer-events:none}
+
+textarea{font:inherit}#accountBar,#workPanel,#reportPanel{max-width:850px;margin:12px auto;padding:18px}#accountBar button,#workPanel button,#reportPanel button{min-height:48px}
+</style>
+</head>
+<body>
+<div id="menu">
+<header><div class="logo">D</div><div><h1>DYNAWAVE</h1><div class="sub">PLAY · CREATE · EXPLORE</div></div></header>
+<div class="panel"><h2>Discover</h2>
+<div class="hero"><h2>Ready to play?</h2><p>Enter the DYNAWAVE universe.</p><button class="primary" onclick="startFPS()">🎯 PLAY DYNAWAVE FPS</button></div>
+<div class="grid">
+<button class="tile" onclick="startFPS()"><span>🎯</span>DYNAWAVE FPS<small>Enter the battle arena</small></button>
+<button class="tile" onclick="startSandbox()"><span>🌎</span>Sandbox World<small>Explore a 3D world</small></button>
+<button class="tile" onclick="alert('DYNA STUDIO is a demo placeholder.')"><span>🛠️</span>DYNA STUDIO<small>Create experiences</small></button>
+<button class="tile" onclick="alert('Mobile: joystick + touch look. PC: WASD + mouse.')"><span>⚙️</span>Settings<small>Controls and options</small></button>
+<button class="tile" onclick="openDynawaveServers()"><span>🌐</span>SERVER BROWSER<small>Create or join online rooms</small></button>
+</div></div>
+<div class="grid"><button class="tile" onclick="openAuth(false)">🔐 Log In</button><button class="tile" onclick="openAuth(true)">✨ Sign Up</button></div>
+<nav><span>⌂ Home</span><span onclick="alert('Game catalog is a demo placeholder.')">▦ Games</span><span onclick="alert('DYNA STUDIO is a demo placeholder.')">＋ Create</span></nav>
+<p class="note">Planned demo balances (not live online accounts):</p>
+<div class="panel"><b>dynawave</b> — 💎 1,983<br><br><b>dyna wave</b> — 💎 4,000,000,000,000<br><small>Recovery + Work Panel concept</small><br><br><b>1q7543</b> — 💎 500<br><small>Reduced panel concept</small></div>
+</div>
+<div id="auth" class="hidden">
+<header><div class="logo">D</div><div><h1>DYNAWAVE</h1><div class="sub">ACCOUNT ACCESS</div></div></header>
+<div class="panel"><h2 id="authTitle">Log In</h2><p class="note">Demo screen only. Real accounts require a secure server.</p>
+<input id="username" autocomplete="username" placeholder="Username"><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button class="primary" onclick="authenticate()">CONTINUE</button><p id="authMessage" class="note"></p>
+<button class="tile" onclick="toggleAuth()">Switch Log In / Sign Up</button> <button class="tile" onclick="showMenu()">Back to menu</button></div>
+</div>
+<div id="accountBar" class="panel hidden"><b id="welcomeUser"></b> <span style="float:right;color:#f5ca28">💎 <span id="dymands">0</span> Dymands</span><div class="grid" style="margin-top:12px"><button class="tile" onclick="openWork()">🛠️ WORK MENU</button><button class="tile" onclick="openAdminPanel()">👑 ADMIN PANEL</button><button class="tile" onclick="openReport()">📝 REPORT</button><button class="tile" onclick="dailyReward()">🎁 DAILY REWARD</button><button class="tile" onclick="logout()">↪ LOG OUT</button></div></div>
+<div id="workPanel" class="panel hidden"><h2>🛠️ Work Menu</h2><p class="note">Demo moderation tools. Only dyna wave and 1q7543 can open this panel.</p><input id="banUsername" placeholder="Enter username to ban"><div class="grid"><button class="tile" onclick="banUser()">🚫 BAN USERNAME</button><button class="tile" onclick="ipBanUser()">⛔ IP BAN USERNAME</button></div><p id="banStatus" class="note"></p><button class="tile" onclick="closePanels()">← BACK</button></div>
+<div id="adminPanel" class="panel hidden"><h2>👑 DYNAWAVE ADMIN PANEL</h2><p class="note">Local demo tools for staff accounts dyna wave and 1q7543.</p><h3>Account moderation</h3><input id="adminTarget" placeholder="Username to ban or unban"><div class="grid"><button class="tile" onclick="adminBan(false)">🚫 BAN USER</button><button class="tile" onclick="adminBan(true)">✅ UNBAN USER</button></div><h3>Player display-name management</h3><input id="renameTarget" placeholder="Account username to change"><input id="renameDisplayName" maxlength="24" placeholder="New display name"><button class="tile" onclick="adminRenamePlayer()">✏️ CHANGE PLAYER NAME</button><p id="renameStatus" class="note"></p>
+<h3>Saved reports</h3><button class="tile" onclick="showAdminReports()">📋 VIEW REPORTS</button><pre id="adminReports" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p id="adminStatus" class="note"></p><button class="tile" onclick="closePanels()">← BACK</button></div>
+<div id="reportPanel" class="panel hidden"><h2>📝 Report a problem</h2><textarea id="reportText" placeholder="Describe the problem" style="width:100%;min-height:100px;padding:12px;background:#10131c;color:white;border:1px solid #46516a;border-radius:8px"></textarea><button class="primary" onclick="saveReport()">SUBMIT REPORT</button><p id="reportStatus" class="note"></p><button class="tile" onclick="closePanels()">← BACK</button></div>
+<div id="dwServerBrowser" class="panel hidden" style="max-width:850px;margin:12px auto;padding:18px">
+<h2>🌐 DYNAWAVE SERVER BROWSER</h2>
+<p class="note">Create a room or join another player's room.</p>
+<label for="dwServerName">Server name</label>
+<input id="dwServerName" maxlength="30" placeholder="My server">
+<div class="grid"><button class="primary" id="dwCreateServer">CREATE SERVER</button><button class="tile" id="dwRefreshServers">↻ REFRESH LIST</button></div>
+<p id="dwServerStatus" class="note">Set up your online server URL to connect.</p>
+<div id="dwServerList"></div>
+<div id="dwRoomInfo" class="panel hidden"><h3 id="dwRoomTitle"></h3><p id="dwRoomPlayers"></p><button class="tile" id="dwLeaveServer">LEAVE SERVER</button></div>
+<button class="tile" onclick="closeDynawaveServers()">← BACK TO MENU</button>
+</div>
+<div id="game">
+<div id="top"><button onclick="exitGame()">← MENU</button><button onclick="reloadWorld()">↻ RESET</button></div>
+<div id="hud">DYNAWAVE<br><span id="gameDymands">💎 Dymands: 0</span><br><span id="health">❤️ Health: 100</span><br><span id="score">🎯 Score: 0</span><br><button id="gameAdminButton" class="hidden" onclick="openGameAdmin()">⚙ ADMIN MENU</button></div>
+<div id="gameAdminPanel" class="hidden"><b>⚙ IN-GAME ADMIN MENU</b><p class="note">Local demo moderation only.</p><input id="gameBanName" placeholder="Username to ban"><button class="tile" onclick="gameBan(false)">🚫 BAN USER</button><button class="tile" onclick="gameBan(true)">⛔ IP-BAN FLAG</button><p id="gameAdminStatus" class="note"></p><button class="tile" onclick="document.getElementById('gameAdminPanel').classList.add('hidden')">CLOSE</button></div>
+<div id="cross">+</div><div id="status"></div>
+<div id="controls"><div id="joystick"><div id="stick"></div></div><button id="shoot" onclick="shoot()">FIRE</button></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const DEMO_PASSWORD='DynaWave7543!';
+const DEFAULT_USERS={dynawave:{password:DEMO_PASSWORD,role:'user',balance:1983},'dyna wave':{password:DEMO_PASSWORD,role:'staff',balance:4000000000000},'1q7543':{password:DEMO_PASSWORD,role:'staff',balance:500}};
+function readStore(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
+function writeStore(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function ensureAccounts(){let a=readStore('dwAccounts',{});for(const [u,v] of Object.entries(DEFAULT_USERS)){if(!a[u])a[u]=v}writeStore('dwAccounts',a);let b=readStore('dwDymandBalances',{});for(const [u,v] of Object.entries(DEFAULT_USERS)){if(typeof b[u]!=='number')b[u]=v.balance}writeStore('dwDymandBalances',b)}
+function openAuth(signup){document.getElementById('menu').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');document.getElementById('authTitle').textContent=signup?'Sign Up':'Log In';document.getElementById('authMessage').textContent=signup?'Create a local demo account.':'Demo accounts use password DynaWave7543!'}
+function toggleAuth(){openAuth(document.getElementById('authTitle').textContent==='Log In')}
+function showMenu(){document.getElementById('auth').classList.add('hidden');document.getElementById('menu').classList.remove('hidden')}
+function authenticate(){ensureAccounts();const u=document.getElementById('username').value.trim().toLowerCase(),p=document.getElementById('password').value;const msg=document.getElementById('authMessage');if(!u||!p){msg.textContent='Enter username and password.';return}const banned=readStore('dwBannedUsers',[]);if(banned.includes(u)){msg.textContent='This username is banned in this browser demo.';return}const ipBanned=readStore('dwIpBannedUsers',[]);if(ipBanned.includes(u)){msg.textContent='This account has an IP-ban flag in this browser demo.';return}let a=readStore('dwAccounts',{});if(document.getElementById('authTitle').textContent==='Sign Up'){if(a[u]){msg.textContent='Username already exists.';return}a[u]={password:p,role:'user',balance:100};let b=readStore('dwDymandBalances',{});b[u]=100;writeStore('dwDymandBalances',b);writeStore('dwAccounts',a)}else if(!a[u]||a[u].password!==p){msg.textContent='Wrong username or password.';return}writeStore('dwUser',u);showAccount()}
+function showAccount(){const u=localStorage.getItem('dwUser');if(!u)return;document.getElementById('auth').classList.add('hidden');document.getElementById('menu').classList.remove('hidden');document.getElementById('accountBar').classList.remove('hidden');document.getElementById('welcomeUser').textContent='Signed in as '+u;refreshDymands();}
+function refreshDymands(){const u=localStorage.getItem('dwUser'),b=readStore('dwDymandBalances',{});document.getElementById('dymands').textContent=(b[u]||0).toLocaleString()}
+function isStaff(){return ['dyna wave','1q7543'].includes((localStorage.getItem('dwUser')||'').toLowerCase())}
+function refreshGameDymands(){const el=document.getElementById('gameDymands');if(!el)return;const u=localStorage.getItem('dwUser'),b=readStore('dwDymandBalances',{});el.textContent='💎 Dymands: '+(u?(b[u]||0).toLocaleString():'Guest')}
+function updateGameAdminVisibility(){const b=document.getElementById('gameAdminButton');if(b)b.classList.toggle('hidden',!isStaff())}
+function openGameAdmin(){if(!isStaff()){alert('Staff access required.');return}document.getElementById('gameAdminPanel').classList.toggle('hidden')}
+function gameBan(ip){if(!isStaff()){alert('Staff access required.');return}const target=document.getElementById('gameBanName').value.trim().toLowerCase(),status=document.getElementById('gameAdminStatus');if(!target){status.textContent='Enter a username first.';return}const key=ip?'dwIpBannedUsers':'dwBannedUsers',bans=readStore(key,[]);if(!bans.includes(target))bans.push(target);writeStore(key,bans);status.textContent=(ip?'⛔ IP-ban flag saved for ':'🚫 Banned in this browser demo: ')+target}
+function openWork(){if(!isStaff()){alert('Work Menu is available only to staff demo accounts.');return}closePanels();document.getElementById('workPanel').classList.remove('hidden')}
+function openReport(){closePanels();document.getElementById('reportPanel').classList.remove('hidden')}
+function closePanels(){['workPanel','reportPanel'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+function banUser(){if(!isStaff()){alert('Staff access required.');return}const target=document.getElementById('banUsername').value.trim().toLowerCase();const status=document.getElementById('banStatus');if(!target){status.textContent='Enter a username first.';return}const bans=readStore('dwBannedUsers',[]);if(!bans.includes(target))bans.push(target);writeStore('dwBannedUsers',bans);status.textContent='🚫 '+target+' is banned in this browser demo.'}
+function ipBanUser(){if(!isStaff()){alert('Staff access required.');return}const target=document.getElementById('banUsername').value.trim().toLowerCase();const status=document.getElementById('banStatus');if(!target){status.textContent='Enter a username first.';return}const bans=readStore('dwIpBannedUsers',[]);if(!bans.includes(target))bans.push(target);writeStore('dwIpBannedUsers',bans);status.textContent='⛔ IP-ban flag saved for '+target+'. Real IP blocking needs a server.'}
+function dailyReward(){const u=localStorage.getItem('dwUser');if(!u){openAuth(false);return}const key='dwDailyReward_'+u,day=new Date().toISOString().slice(0,10);if(localStorage.getItem(key)===day){alert('Daily reward already claimed today.');return}const b=readStore('dwDymandBalances',{});b[u]=(b[u]||0)+50;writeStore('dwDymandBalances',b);localStorage.setItem(key,day);refreshDymands();alert('+50 Dymands!')}
+function saveReport(){const u=localStorage.getItem('dwUser');const text=document.getElementById('reportText').value.trim();if(!text){document.getElementById('reportStatus').textContent='Describe the problem first.';return}const reports=readStore('dwReports',[]);reports.push({user:u||'guest',text,createdAt:new Date().toISOString()});writeStore('dwReports',reports);document.getElementById('reportText').value='';document.getElementById('reportStatus').textContent='Report saved locally in this demo.'}
+function logout(){localStorage.removeItem('dwUser');document.getElementById('accountBar').classList.add('hidden');closePanels();showMenu()}
+
+let scene,camera,renderer,clock,raycaster,running=false,mode='fps',score=0,health=100,enemies=[],yaw=0,pitch=0,keys={},lastShot=0,lastDamage=0,dragging=false,lastX=0,lastY=0,joyX=0,joyY=0,joyPointer=null,playerY=1.7;
+function startFPS(){launch('fps')}function startSandbox(){launch('sandbox')}
+function launch(which){if(!window.THREE){alert('Three.js did not load. Check your internet.');return}mode=which;document.getElementById('menu').classList.add('hidden');document.getElementById('auth').classList.add('hidden');document.getElementById('game').style.display='block';if(!renderer)init();reloadWorld();updateGameAdminVisibility();refreshGameDymands();document.getElementById('gameAdminPanel').classList.add('hidden');running=true;clock.start();renderer.setAnimationLoop(loop)}
+function exitGame(){running=false;if(renderer)renderer.setAnimationLoop(null);resetJoystick();document.getElementById('game').style.display='none';document.getElementById('gameAdminPanel').classList.add('hidden');if(localStorage.getItem('dwUser'))showAccount();else document.getElementById('menu').classList.remove('hidden')}
+function init(){
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);document.getElementById('game').prepend(renderer.domElement);clock=new THREE.Clock();raycaster=new THREE.Raycaster();
+ renderer.domElement.addEventListener('pointerdown',lookStart);renderer.domElement.addEventListener('pointermove',lookMove);renderer.domElement.addEventListener('pointerup',lookEnd);renderer.domElement.addEventListener('pointercancel',lookEnd);
+ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{keys={};dragging=false;resetJoystick()});setupJoystick();
+ addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+}
+function setupJoystick(){const base=document.getElementById('joystick'),stick=document.getElementById('stick');function update(e){const r=base.getBoundingClientRect(),max=r.width*.29;let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}joyX=dx/max;joyY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
+base.addEventListener('pointerdown',e=>{e.preventDefault();if(joyPointer!==null)return;joyPointer=e.pointerId;base.setPointerCapture(e.pointerId);update(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)update(e)});function end(e){if(e.pointerId===joyPointer)resetJoystick()}base.addEventListener('pointerup',end);base.addEventListener('pointercancel',end);base.addEventListener('lostpointercapture',end)}
+function resetJoystick(){joyPointer=null;joyX=0;joyY=0;const s=document.getElementById('stick');if(s)s.style.transform='translate(0px,0px)'}
+function box(w,h,d,color,x,y,z,group=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));m.position.set(x,y,z);group.add(m);return m}
+function reloadWorld(){
+ if(!scene)return;while(scene.children.length)scene.remove(scene.children[0]);scene.background=new THREE.Color(mode==='fps'?0x91c9f2:0x9bd7ff);scene.fog=new THREE.Fog(scene.background,35,100);scene.add(new THREE.HemisphereLight(0xffffff,0x56614b,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(10,20,10);scene.add(sun);enemies=[];score=0;health=100;yaw=0;pitch=0;resetJoystick();box(70,1,70,mode==='fps'?0x686e79:0x55a34b,0,-.5,0);
+ if(mode==='fps'){[[0,3,-24,50,6,1],[0,3,24,50,6,1],[-24,3,0,1,6,50],[24,3,0,1,6,50]].forEach(a=>box(a[3],a[4],a[5],0x39485c,a[0],a[1],a[2]));for(let i=0;i<14;i++)box(2,2,2,[0x3f7bca,0x3e9a78,0x9b604a][i%3],Math.random()*34-17,1,Math.random()*34-17);for(let i=0;i<5;i++)spawnEnemy()}else{
+  // Sandbox build area: a small starter house, stairs, and scattered build blocks.
+  box(12,.35,10,0x9caaaf,0,0.05,-8);box(12,.35,.35,0xe6d4a8,0,1.4,-13);box(.35,2.8,10,0xe6d4a8,-6,1.5,-8);box(.35,2.8,10,0xe6d4a8,6,1.5,-8);box(12,2.8,.35,0xe6d4a8,0,1.5,-3);box(12,.35,10,0x9b6947,0,3,-8);box(2.2,2.2,.3,0x456b9a,-2,1.2,-2.7);box(2.2,2.2,.3,0x456b9a,2,1.2,-2.7);
+  for(let i=0;i<5;i++)box(1.6,1.6,1.6,[0xf5ca28,0x4f9de8,0xe76f51,0x63b77b,0xb084d6][i],-5+i*2.5,.8,3);
+  for(let i=0;i<4;i++)box(2,1,2,0x8b694d,8,0.5+i*1.05,-4-i*1.5);
+}
+ camera.position.set(0,playerY,8);updateHUD();document.getElementById('status').textContent=mode==='fps'?'ELIMINATE THE TARGETS!':'SANDBOX MODE';setTimeout(()=>{if(running)document.getElementById('status').textContent=''},1600)
+}
+function spawnEnemy(){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.5),new THREE.MeshStandardMaterial({color:0xe64a42})),head=new THREE.Mesh(new THREE.BoxGeometry(.65,.65,.65),new THREE.MeshStandardMaterial({color:0xf1c49b}));body.position.y=.65;head.position.y=1.55;g.add(body,head);g.position.set(Math.random()*30-15,0,-5-Math.random()*16);scene.add(g);enemies.push({group:g,hp:2,alive:true})}
+function lookStart(e){if(e.target.closest('button')||e.target.closest('#joystick'))return;dragging=true;lastX=e.clientX;lastY=e.clientY}
+function lookMove(e){if(!dragging||!running)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.006;pitch=Math.max(-1.1,Math.min(1.1,pitch-dy*.005))}
+function lookEnd(){dragging=false}
+function shoot(){if(!running)return;if(mode==='sandbox'){placeSandboxBlock();return}const now=performance.now();if(now-lastShot<220)return;lastShot=now;raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(enemies.filter(e=>e.alive).map(e=>e.group),true);if(hits.length&&hits[0].distance<45){const enemy=enemies.find(e=>e.alive&&e.group.children.includes(hits[0].object));if(enemy&&--enemy.hp<=0){enemy.alive=false;scene.remove(enemy.group);score++;if(enemies.every(e=>!e.alive))document.getElementById('status').textContent='🏆 ARENA CLEARED!';else spawnEnemy()}}updateHUD()}
+function placeSandboxBlock(){if(!scene||mode!=='sandbox')return;raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const groundY=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(groundY,hit)){const x=Math.round(hit.x/2)*2,z=Math.round(hit.z/2)*2;if(Math.abs(x)<32&&Math.abs(z)<32){box(1.8,1.8,1.8,[0xf5ca28,0x4f9de8,0xe76f51,0x63b77b,0xb084d6][Math.floor(Math.random()*5)],x,.9,z);document.getElementById('status').textContent='🧱 BLOCK PLACED!';setTimeout(()=>{if(running&&mode==='sandbox')document.getElementById('status').textContent=''},700)}}}
+function updateHUD(){document.getElementById('health').textContent='❤️ Health: '+health;document.getElementById('score').textContent='🎯 Score: '+score;refreshGameDymands()}
+function loop(){if(!running)return;const dt=Math.min(clock.getDelta(),.04);if(mode==='fps'){const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,speed=8*dt;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;camera.position.x=Math.max(-21,Math.min(21,camera.position.x));camera.position.z=Math.max(-21,Math.min(21,camera.position.z));camera.position.y=playerY;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;const now=performance.now();enemies.forEach(e=>{if(!e.alive)return;const dx=camera.position.x-e.group.position.x,dz=camera.position.z-e.group.position.z,dist=Math.hypot(dx,dz);if(dist>2.1){e.group.position.x+=dx/dist*dt*1.15;e.group.position.z+=dz/dist*dt*1.15}else if(now-lastDamage>850){health=Math.max(0,health-5);lastDamage=now;updateHUD();if(health<=0){document.getElementById('status').textContent='💥 YOU WERE TAGGED! TAP RESET';running=false;renderer.setAnimationLoop(null)}}e.group.lookAt(camera.position.x,0,camera.position.z)})}else{const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,speed=8*dt;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed;camera.position.x=Math.max(-32,Math.min(32,camera.position.x));camera.position.z=Math.max(-32,Math.min(32,camera.position.z));camera.position.y=playerY;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}renderer.render(scene,camera)}
+ensureAccounts();if(localStorage.getItem('dwUser'))showAccount();
+</script>
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>
+// DYNAWAVE online room browser. Deploy server.js and replace this URL with your host URL.
+(() => {
+  const SERVER_URL = "https://YOUR-DYNAWAVE-SERVER.example.com";
+  const browser = document.getElementById("dwServerBrowser");
+  const list = document.getElementById("dwServerList");
+  const status = document.getElementById("dwServerStatus");
+  const roomInfo = document.getElementById("dwRoomInfo");
+  const createButton = document.getElementById("dwCreateServer");
+  const refreshButton = document.getElementById("dwRefreshServers");
+  const leaveButton = document.getElementById("dwLeaveServer");
+  let socket = null;
+  let currentRoom = null;
+  let roomCache = [];
+  function setStatus(message) { status.textContent = message; }
+  function connect() {
+    if (SERVER_URL.includes("YOUR-DYNAWAVE-SERVER")) {
+      setStatus("Not connected yet: deploy the backend, then replace SERVER_URL in this file.");
+      renderRooms([]);
+      return;
+    }
+    if (!window.io) { setStatus("Socket.IO did not load. Check your internet connection."); return; }
+    if (socket && socket.connected) { socket.emit("rooms:list"); return; }
+    if (socket) socket.connect();
+    else {
+      socket = io(SERVER_URL, { autoConnect: false, reconnection: true, timeout: 10000 });
+      socket.on("connect", () => { setStatus("Connected to DYNAWAVE online services."); socket.emit("rooms:list"); });
+      socket.on("disconnect", () => setStatus("Disconnected. Trying to reconnect…"));
+      socket.on("connect_error", () => setStatus("Connection failed. Check the deployed server URL."));
+      socket.on("rooms:update", rooms => { roomCache = Array.isArray(rooms) ? rooms : []; renderRooms(roomCache); updateRoomCount(); });
+      socket.on("room:joined", room => {
+        currentRoom = room;
+        roomInfo.classList.remove("hidden");
+        document.getElementById("dwRoomTitle").textContent = room.name;
+        updateRoomCount(); setStatus("Joined room. Other players can now join this room.");
+      });
+      socket.on("player:joined", () => setStatus("A player joined your room."));
+      socket.on("player:left", () => setStatus("A player left your room."));
+      socket.connect();
+    }
+  }
+  function renderRooms(rooms) {
+    list.replaceChildren();
+    if (!rooms.length) { const p = document.createElement("p"); p.className="note"; p.textContent="No rooms are listed yet."; list.append(p); return; }
+    rooms.forEach(room => {
+      const row = document.createElement("div"); row.className="panel";
+      const title = document.createElement("b"); title.textContent = room.name;
+      const info = document.createElement("p"); info.className="note"; info.textContent = `${room.players}/${room.maxPlayers} players`;
+      const join = document.createElement("button"); join.className="tile"; join.textContent = room.players >= room.maxPlayers ? "FULL" : "JOIN ROOM"; join.disabled = room.players >= room.maxPlayers;
+      join.addEventListener("click", () => { if (!socket || !socket.connected) return setStatus("Not connected to the online server."); socket.emit("rooms:join", {id:room.id}, result => { if (!result || !result.ok) setStatus(result?.error || "Could not join room."); }); });
+      row.append(title, info, join); list.append(row);
+    });
+  }
+  function updateRoomCount() {
+    if (!currentRoom) return;
+    const room = roomCache.find(r => r.id === currentRoom.id);
+    if (!room) { currentRoom=null; roomInfo.classList.add("hidden"); setStatus("Room closed or server restarted."); return; }
+    document.getElementById("dwRoomPlayers").textContent = `${room.players}/${room.maxPlayers} players connected`;
+  }
+  window.openDynawaveServers = function() {
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("auth").classList.add("hidden");
+    document.getElementById("accountBar").classList.add("hidden");
+    closePanels(); browser.classList.remove("hidden"); connect();
+  };
+  window.closeDynawaveServers = function() {
+    browser.classList.add("hidden");
+    if (localStorage.getItem("dwUser")) showAccount();
+    else showMenu();
+  };
+  createButton.addEventListener("click", () => {
+    if (!socket || !socket.connected) return setStatus("Connect to your deployed online server first.");
+    const name = document.getElementById("dwServerName").value.trim();
+    socket.emit("rooms:create", {name}, result => { if (!result || !result.ok) setStatus(result?.error || "Could not create room."); });
+  });
+  refreshButton.addEventListener("click", () => { if (socket && socket.connected) socket.emit("rooms:list"); else connect(); });
+  leaveButton.addEventListener("click", () => { if (socket && socket.connected) socket.emit("rooms:leave"); currentRoom=null; roomInfo.classList.add("hidden"); setStatus("You left the room."); });
+})();
+</script>
+<script>
+/* DYNAWAVE staff-panel repair */
+(function(){
+  const staffNames=['dyna wave','1q7543'];
+  function currentUser(){return String(localStorage.getItem('dwUser')||'').trim().toLowerCase();}
+  function staff(){return staffNames.includes(currentUser());}
+  window.isStaff=staff;
+  window.openWork=function(){
+    if(!staff()){alert('Work Menu is available only to dyna wave and 1q7543.');return;}
+    ['reportPanel','adminPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+    const panel=document.getElementById('workPanel');
+    if(panel)panel.classList.remove('hidden');
+  };
+  window.openAdminPanel=function(){
+    if(!staff()){alert('Admin Panel is available only to dyna wave and 1q7543.');return;}
+    ['workPanel','reportPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+    const panel=document.getElementById('adminPanel');
+    if(panel)panel.classList.remove('hidden');
+  };
+  window.closePanels=function(){
+    ['workPanel','reportPanel','adminPanel'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+  };
+  window.adminBan=function(unban){
+    if(!staff()){alert('Staff access required.');return;}
+    const input=document.getElementById('adminTarget');
+    const status=document.getElementById('adminStatus');
+    const target=String(input.value||'').trim().toLowerCase();
+    if(!target){status.textContent='Enter a username first.';return;}
+    const key='dwBannedUsers';
+    let bans=[];try{bans=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){}
+    if(unban){bans=bans.filter(name=>name!==target);status.textContent='✅ '+target+' removed from the local ban list.';}
+    else{if(!bans.includes(target))bans.push(target);status.textContent='🚫 '+target+' banned in this browser demo.';}
+    localStorage.setItem(key,JSON.stringify(bans));
+  };
+  window.adminRenamePlayer=function(){
+  if(!staff()){alert('Staff access required.');return}
+  const target=String(document.getElementById('renameTarget').value||'').trim().toLowerCase();
+  const name=String(document.getElementById('renameDisplayName').value||'').trim().replace(/\s+/g,' ').slice(0,24);
+  const status=document.getElementById('renameStatus');
+  if(!target||!name){status.textContent='Enter the account username and new display name.';return}
+  const accounts=readStore('dwAccounts',{});
+  if(!accounts[target]){status.textContent='That account does not exist in this browser demo.';return}
+  const names=readStore('dwAdminDisplayNames',{});names[target]=name;writeStore('dwAdminDisplayNames',names);
+  status.textContent='✅ Display name changed for '+target+' to “'+name+'”.';
+  if((localStorage.getItem('dwUser')||'').toLowerCase()===target){updatePlayerLabel();if(playerModel)updateSoldierNameTag();}
+ };
+ window.showAdminReports=function(){
+    if(!staff()){alert('Staff access required.');return;}
+    let reports=[];try{reports=JSON.parse(localStorage.getItem('dwReports')||'[]');}catch(e){}
+    document.getElementById('adminReports').textContent=reports.length?reports.map((r,i)=>(i+1)+'. '+(r.user||'guest')+': '+r.text+' ('+(r.createdAt||'no date')+')').join('\\n'):'No reports saved yet.';
+  };
+  // Ensure both demo staff accounts retain staff access even if old local data has a user role.
+  try{
+    const a=JSON.parse(localStorage.getItem('dwAccounts')||'{}');
+    staffNames.forEach(name=>{if(a[name])a[name].role='staff';});
+    localStorage.setItem('dwAccounts',JSON.stringify(a));
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
