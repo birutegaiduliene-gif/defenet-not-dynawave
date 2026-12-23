@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131c">
+<title>DYNAWAVE — Downloads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#191e2b;--panel2:#202738;--line:#30394d;--text:#f5f7ff;--muted:#aab3c7;--blue:#69a7ff;--cyan:#5de1df;--green:#73e0a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263c63 0,transparent 55%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}button{font:inherit;cursor:pointer;border:0}a{color:inherit}.wrap{width:min(1060px,calc(100% - 32px));margin:auto}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--cyan)}.nav small{color:var(--muted)}header{text-align:center;padding:68px 0 34px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:3px;font-weight:800}.pixel{font-family:'Press Start 2P',monospace;font-size:clamp(20px,4vw,36px);line-height:1.55;margin:18px 0}.sub{color:var(--muted);max-width:620px;margin:0 auto;line-height:1.7}.panel{background:linear-gradient(145deg,#1d2637,#171c28);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 22px 70px #0005}.download{max-width:720px;margin:0 auto}.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;color:#10131c;background:var(--cyan);padding:6px 9px;border-radius:6px;margin-bottom:12px}.primary{background:linear-gradient(100deg,#67a5ff,#61e1dc);color:#07111d;font-weight:900;padding:16px 22px;border-radius:12px;min-height:54px}.primary:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:13px 18px;border-radius:11px;font-weight:700}.full{width:100%}.center{text-align:center}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.hidden{display:none!important}.device{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.device button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:18px 8px;border-radius:12px;font-weight:700}.device button:hover,.secondary:hover{border-color:var(--blue)}.device button.selected{border-color:var(--cyan);background:#19343b}.status{margin-top:16px;padding:12px;border-radius:10px;background:#ffffff09;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px auto}.section-title{font-size:19px;margin:0 0 10px}.muted{color:var(--muted);line-height:1.65;font-size:14px}.chat{max-width:760px;margin:20px auto 60px}.chatbox{height:260px;overflow:auto;background:#101521;border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}.bubble{max-width:88%;padding:11px 13px;border-radius:12px;margin:8px 0;font-size:13px;line-height:1.55;white-space:pre-wrap}.bot{background:#222d40}.user{background:#244a61;margin-left:auto}.chatrow{display:flex;gap:8px}.chatrow input{min-width:0;flex:1;background:#101521;border:1px solid var(--line);border-radius:10px;color:white;padding:13px}.chatrow button{background:var(--cyan);color:#07111d;font-weight:800;border-radius:10px;padding:0 18px}.suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.suggestions button{font-size:11px}.footer{text-align:center;color:#78849a;font-size:12px;padding:28px 0 42px;border-top:1px solid #ffffff12}@media(max-width:650px){header{padding:48px 0 28px}.panel{padding:19px}.device{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.nav small{font-size:10px}.pixel{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav"><div class="brand">DYNA<span>WAVE</span></div><small>OFFICIAL DOWNLOAD CENTER · PREVIEW</small></nav>
+<header><div class="eyebrow">ONE PLACE. EVERY PLATFORM.</div><h1 class="pixel">DOWNLOAD<br>DYNAWAVE</h1><p class="sub">Choose your platform and get ready to play. This page is a preview: real installer files will be added when they are ready.</p></header>
+<main>
+<section class="panel download center">
+<div class="tag">MOST USED</div>
+<h2 class="section-title">Instant Download</h2>
+<p class="muted">We'll detect your device and suggest the matching platform.</p>
+<button class="primary full" id="instant">DETECT MY DEVICE</button>
+<div id="confirm" class="hidden"><p id="confirmText" class="muted"></p><div class="actions"><button class="primary" id="yes">YES, THAT'S MY DEVICE</button><button class="secondary" id="no">NO, CHECK AGAIN</button></div></div>
+<div id="manual" class="hidden"><p class="muted">Choose your device manually:</p><div class="device"><button data-device="Android">🤖<br><br>Android</button><button data-device="Windows">▦<br><br>Windows</button><button data-device="macOS">⌘<br><br>macOS</button><button data-device="Linux">🐧<br><br>Linux</button></div></div>
+<div id="status" class="status" aria-live="polite">No device selected yet.</div>
+</section>
+<div class="grid">
+<section class="panel"><h2 class="section-title">Choose your platform</h2><p class="muted">Select your device to see its download status.</p><div class="device"><button data-device="Android">🤖<br><br>Android</button><button data-device="Windows">▦<br><br>Windows</button><button data-device="macOS">⌘<br><br>macOS</button><button data-device="Linux">🐧<br><br>Linux</button></div></section>
+<section class="panel"><h2 class="section-title">Before you download</h2><p class="muted">DYNAWAVE installers are not published yet. Platform buttons are for preview and will not download a fake or empty file. Check back when the official builds are ready.</p><div class="status">Build status: <strong style="color:var(--cyan)">Preview only</strong></div></section>
+</div>
+<section class="panel chat">
+<div class="eyebrow">BUILT-IN HELPER</div><h2 class="section-title">Need help? Ask DYNA AI.</h2><p class="muted">DYNA AI is DYNAWAVE's own coded helper. It uses a local JavaScript knowledge base on this page — no ChatGPT API or external AI service.</p>
+<div class="chatbox" id="chatbox" aria-live="polite"><div class="bubble bot">Hi! I'm DYNA AI, the built-in DYNAWAVE helper. Ask me about downloads, supported platforms, or installation.</div></div>
+<div class="chatrow"><input id="question" type="text" placeholder="Ask DYNA AI..." maxlength="300"><button id="send">SEND</button></div>
+<div class="suggestions"><button class="secondary" data-question="What is DYNA AI?">What is DYNA AI?</button><button class="secondary" data-question="Where is my download?">Where is my download?</button><button class="secondary" data-question="Which platforms are supported?">Supported platforms</button></div>
+</section>
+</main>
+<footer class="footer">DYNAWAVE · OFFICIAL DOWNLOAD CENTER · PREVIEW BUILD</footer>
+</div>
+<script>
+const statusBox=document.getElementById('status'),confirmBox=document.getElementById('confirm'),confirmText=document.getElementById('confirmText'),manual=document.getElementById('manual');
+let detected='',chosen='';
+function detectDevice(){const ua=navigator.userAgent||'';if(/Android/i.test(ua))return'Android';if(/iPhone|iPad|iPod/i.test(ua))return'iOS';if(/Win/i.test(ua))return'Windows';if(/Mac/i.test(ua))return'macOS';if(/Linux/i.test(ua))return'Linux';return'unknown'}
+function showDetection(){detected=detectDevice();confirmBox.classList.remove('hidden');manual.classList.add('hidden');if(detected==='unknown'||detected==='iOS'){confirmText.textContent=detected==='iOS'?'Your device looks like iOS. The available preview platforms are Android, Windows, macOS and Linux. Is that correct?':'We could not confidently identify your device. Choose manually below.';manual.classList.remove('hidden');statusBox.textContent='Device detection needs your confirmation.'}else{confirmText.textContent='We detected '+detected+'. Is this your device?';statusBox.textContent='Waiting for your confirmation.'}}
+document.getElementById('instant').addEventListener('click',showDetection);
+document.getElementById('yes').addEventListener('click',()=>selectDevice(detected));
+document.getElementById('no').addEventListener('click',()=>{confirmBox.classList.add('hidden');showDetection()});
+function selectDevice(device){if(!device||device==='unknown'||device==='iOS'){manual.classList.remove('hidden');statusBox.textContent='Please choose one of the listed platforms.';return}chosen=device;statusBox.textContent=device+' selected. The official installer is not available yet — this is a preview.';document.querySelectorAll('[data-device]').forEach(b=>b.classList.toggle('selected',b.dataset.device===device))}
+document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',()=>selectDevice(b.dataset.device)));
+function addBubble(text,who){const el=document.createElement('div');el.className='bubble '+who;el.textContent=text;const box=document.getElementById('chatbox');box.appendChild(el);box.scrollTop=box.scrollHeight}
+function dynaAnswer(q){const s=q.toLowerCase();if(/who are you|what is dyna ai|your name|are you chatgpt/.test(s))return"I'm DYNA AI, the built-in helper made for DYNAWAVE. I run on this page's own JavaScript rules and knowledge base. I'm not ChatGPT, Gemini, or an external AI service.";if(/download|installer|apk|where.*file/.test(s))return"The download center is currently a preview. Real installers have not been published yet, so no download file is available. The page will show the official build when it is ready.";if(/platform|device|windows|android|mac|linux/.test(s))return"DYNAWAVE's download page is being prepared for Android, Windows, macOS and Linux. Use Instant Download or choose your platform manually.";if(/install|setup|open/.test(s))return"When the official installer is released, choose your platform and follow the installation instructions shown with that build. This preview does not install anything.";if(/help|problem|error|not work/.test(s))return"I can help with DYNAWAVE download and platform questions. First, check that you selected the correct device. Remember, this page is still a preview.";if(/parameter|million|smart|intelligent/.test(s))return"I am a locally coded helper, not a neural network model. I do not have neural-network parameters; my answers come from the JavaScript knowledge base built into this page.";if(/creator|who made|made you/.test(s))return"I was created as part of the DYNAWAVE project to help visitors with downloads and basic troubleshooting.";return"I don't have that information in my current DYNAWAVE knowledge base yet. Try asking about my identity, downloads, supported platforms, or installation."}
+function sendQuestion(value){const input=document.getElementById('question');const q=(value??input.value).trim();if(!q)return;addBubble(q,'user');addBubble(dynaAnswer(q),'bot');input.value=''}
+document.getElementById('send').addEventListener('click',()=>sendQuestion());document.getElementById('question').addEventListener('keydown',e=>{if(e.key==='Enter')sendQuestion()});document.querySelectorAll('[data-question]').forEach(b=>b.addEventListener('click',()=>sendQuestion(b.dataset.question)));
+</script>
+</body>
+</html>
