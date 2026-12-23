@@ -7,6 +7,8 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 
 public class MainActivity extends Activity {
@@ -20,6 +22,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(0);
 
         webView = new WebView(this);
+        webView.addJavascriptInterface(new OrientationBridge(), "DYNAWAVE");
         webView.setBackgroundColor(Color.rgb(16, 19, 28));
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -34,6 +37,15 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private class OrientationBridge {
+        @JavascriptInterface
+        public void setOrientation(String mode) {
+            runOnUiThread(() -> setRequestedOrientation(
+                "landscape".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            ));
+        }
     }
 
     @Override
