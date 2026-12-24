@@ -1,0 +1,50 @@
+name: DYNAWAVE macOS and Linux builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - 'app/src/main/assets/index.html'
+      - '.github/workflows/desktop-platforms.yml'
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Build macOS DMG
+        working-directory: desktop
+        run: npm run dist:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DYNAWAVE-macOS-Installer
+          path: desktop/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Build Linux packages
+        working-directory: desktop
+        run: npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DYNAWAVE-Linux-Installer
+          path: |
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          if-no-files-found: error
+          retention-days: 30
