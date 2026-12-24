@@ -13,7 +13,7 @@ permissions:
   contents: write
 concurrency:
   group: dyna-studio-desktop-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     strategy:
@@ -25,7 +25,7 @@ jobs:
             command: dist:win
             files: 'desktop-studio/dist/*.exe'
           - platform: macos
-            os: macos-latest
+            os: macos-15
             command: dist:mac
             files: 'desktop-studio/dist/*.dmg'
           - platform: linux
