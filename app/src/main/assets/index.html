@@ -196,6 +196,17 @@ nav{color:#8fd7ff;border-top:1px solid #ffffff18}
 #game canvas{outline:0}
 button:focus-visible{outline:2px solid #8ed8ff;outline-offset:3px}
 @media(max-width:520px){.grid{gap:10px}.tile{min-height:78px;padding:11px}.panel{padding:15px}.hero{padding:19px}}
+
+/* DYNAWAVE final interaction and HUD polish */
+button{ -webkit-tap-highlight-color:transparent;touch-action:manipulation }
+input,textarea,select{font-size:16px}
+#game{isolation:isolate}
+#top button,#gameAdminButton{backdrop-filter:blur(12px);border:1px solid #ffffff30;box-shadow:0 6px 18px #0003}
+#hud{backdrop-filter:blur(14px);border:1px solid #ffffff25;box-shadow:0 12px 30px #0004;line-height:1.55}
+#game canvas{outline:none}
+.dw-chat-log,.lobby-chat{overscroll-behavior:contain}
+@media(hover:hover){button:hover{filter:brightness(1.08)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -399,7 +410,6 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
 
 <script>
 (function(){
- const styles=['####','××××','****'];
  const styles=['####','××××','****'];
  const profanity=/\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|damn|crap)\b/gi;
  function censor(text){return String(text).replace(profanity,()=>styles[Math.floor(Math.random()*styles.length)]);}
