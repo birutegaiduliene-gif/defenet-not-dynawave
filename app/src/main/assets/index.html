@@ -431,7 +431,7 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
 
 <script>
 (function(){
- const SERVER_URL=window.DYNAWAVE_SERVER_URL||'https://YOUR-DYNAWAVE-SERVICE.onrender.com';
+ const SERVER_URL=window.DYNAWAVE_SERVER_URL||'https://dynaserver.onrender.com';
  let socket=null,roomId=null;
  const styles=['####','××××','****'];
  function censor(t){return String(t).replace(/\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|damn|crap)\b/gi,()=>styles[Math.floor(Math.random()*3)]);}
