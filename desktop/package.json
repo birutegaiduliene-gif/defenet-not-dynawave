@@ -16,40 +16,26 @@
   "build": {
     "appId": "com.dynawave.desktop",
     "productName": "DYNAWAVE",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "main.js",
-      "preload.js"
-    ],
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js"],
     "extraResources": [
-      {
-        "from": "../app/src/main/assets/index.html",
-        "to": "app/index.html"
-      }
+      { "from": "../app/src/main/assets/index.html", "to": "app/index.html" }
     ],
     "win": {
-      "target": [
-        "nsis"
-      ],
+      "target": ["nsis"],
       "artifactName": "DYNAWAVE-Setup-${version}.${ext}"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
     },
     "mac": {
-      "target": [
-        "dmg"
-      ],
+      "target": ["dmg"],
       "artifactName": "DYNAWAVE-${version}-mac-${arch}.${ext}"
     },
     "linux": {
-      "target": [
-        "AppImage"
-      ],
+      "target": ["AppImage"],
       "artifactName": "DYNAWAVE-${version}-linux-${arch}.${ext}",
       "category": "Game"
     }
