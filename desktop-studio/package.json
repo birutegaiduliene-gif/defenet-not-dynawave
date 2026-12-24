@@ -25,10 +25,6 @@
     ],
     "extraResources": [
       {
-        "from": "../desktop/preload.js",
-        "to": "preload.js"
-      },
-      {
         "from": "../app/src/main/assets/studio.html",
         "to": "app/studio.html"
       },
