@@ -25,7 +25,7 @@ jobs:
             command: dist:win
             files: 'desktop-studio/dist/*.exe'
           - platform: macos
-            os: macos-15
+            os: macos-14
             command: dist:mac
             files: 'desktop-studio/dist/*.dmg'
           - platform: linux
