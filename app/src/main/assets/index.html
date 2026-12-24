@@ -396,3 +396,36 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
 })();
 </script></body>
 </html>
+/* DYNAWAVE signature refresh — 2026.12 */
+:root{--dw-glass:color-mix(in srgb,var(--dw-panel) 86%,transparent)}
+body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--dw-accent) 15%,transparent),transparent 38%),radial-gradient(ellipse at 95% 28%,#4bb9e51c,transparent 34%)}
+#menu.dw-app{max-width:1180px!important;padding:22px 22px 120px!important}
+#menu>header{position:relative;border-bottom:1px solid var(--dw-line);padding:12px 4px 25px!important;margin-bottom:22px!important}
+#menu>header:after{content:"LIVE YOUR NEXT WORLD";margin-left:auto;color:var(--dw-muted);font-size:9px;font-weight:900;letter-spacing:2px}
+.welcome-row{min-height:300px!important;border-radius:28px!important;padding:34px!important;background:radial-gradient(circle at 78% 45%,#69e7ee35,transparent 28%),linear-gradient(115deg,#101827,#1d3b55 68%,#13253a)!important;box-shadow:0 28px 75px #0005,inset 0 1px #ffffff30!important}
+.welcome-row h2{font-size:clamp(38px,7vw,62px)!important;letter-spacing:-2.8px!important;max-width:520px}
+.welcome-row h2 span{background:linear-gradient(90deg,#8af5e9,#8bbaff);background-clip:text;color:transparent}
+.welcome-row p{font-size:14px!important;max-width:390px!important;line-height:1.75!important}
+.dw-cta{min-height:52px;padding:15px 20px!important;border-radius:14px!important;background:linear-gradient(100deg,#d5f16e,#75e6d7)!important;color:#09131b!important;box-shadow:0 10px 28px #5fe3d633!important}
+.hero-art{filter:drop-shadow(0 15px 35px #43d5e633)}
+.hero-art .art-glow{font-size:78px;letter-spacing:-9px;color:#eafcff;text-shadow:0 0 14px #83f5ef,0 0 45px #37b9f4}
+.section-head{margin-top:34px!important;margin-bottom:18px!important}
+.section-head h2{font-size:clamp(22px,4vw,29px)!important;letter-spacing:-1px}
+.search-wrap{border-radius:16px!important;padding:2px 16px!important;background:var(--dw-glass)!important;box-shadow:0 10px 35px #0002!important}
+.search-wrap:focus-within{border-color:var(--dw-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--dw-accent) 14%,transparent)!important}
+.category-row{scrollbar-width:none}.category-row::-webkit-scrollbar{display:none}
+.category{padding:11px 17px!important;font-weight:800!important}
+.experience-grid{gap:17px!important}
+.experience-card{border-radius:22px!important;background:linear-gradient(155deg,var(--dw-panel),color-mix(in srgb,var(--dw-panel) 85%,var(--dw-accent)))!important;box-shadow:0 14px 35px #0002!important}
+.experience-card:hover{transform:translateY(-5px) scale(1.01)!important;box-shadow:0 22px 42px #0004!important}
+.experience-art{height:175px!important}
+.experience-meta{padding:16px!important}.experience-meta b{font-size:14px!important}.experience-meta small{font-size:11px!important}
+.quick-grid{gap:13px!important}.quick-grid button{min-height:112px!important;border-radius:18px!important;padding:17px!important;background:var(--dw-glass)!important}
+.quick-grid button span{font-size:26px!important}.quick-grid button b{font-size:13px!important}
+.dw-bottom-nav{max-width:780px!important;width:calc(100% - 26px)!important;bottom:8px!important;border:1px solid var(--dw-line)!important;border-radius:22px!important;padding:11px 9px max(11px,env(safe-area-inset-bottom))!important;background:color-mix(in srgb,var(--dw-panel) 92%,transparent)!important;box-shadow:0 12px 55px #0007!important}
+.dw-bottom-nav button{min-height:48px!important;font-size:10px!important;font-weight:850!important}
+.dw-bottom-nav button.active{color:var(--dw-accent)!important;background:color-mix(in srgb,var(--dw-accent) 13%,transparent)!important}
+#settingsPanel,.dw-chat-panel,#accountBar,#workPanel,#reportPanel{border-radius:24px!important;border:1px solid var(--dw-line)!important;background:var(--dw-panel)!important;box-shadow:0 20px 55px #0003!important}
+input,textarea{border-radius:13px!important;border-color:var(--dw-line)!important}
+@media(max-width:650px){#menu.dw-app{padding:12px 14px 112px!important}.welcome-row{min-height:320px!important;padding:25px 22px!important;border-radius:23px!important}.hero-art{opacity:.82!important}.experience-art{height:140px!important}.experience-grid{gap:12px!important}.quick-grid{gap:10px!important}}
+@media(prefers-reduced-motion:reduce){button,.experience-card,.quick-grid button{transition:none!important}}
