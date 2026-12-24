@@ -1,4 +1,5 @@
 name: DYNAWAVE Windows build
+
 on:
   workflow_dispatch:
   push:
@@ -7,6 +8,10 @@ on:
       - 'desktop/**'
       - 'app/src/main/assets/index.html'
       - '.github/workflows/windows-desktop.yml'
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,9 +26,17 @@ jobs:
       - name: Build Windows installer
         working-directory: desktop
         run: npm run dist:win
-      - uses: actions/upload-artifact@v4
+      - name: Keep workflow artifact
+        uses: actions/upload-artifact@v4
         with:
           name: DYNAWAVE-Windows-Installer
           path: desktop/dist/*.exe
           if-no-files-found: error
-          retention-days: 30
+      - name: Publish direct-download release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: DYNAWAVE 1.0.0
+          make_latest: true
+          files: desktop/dist/*.exe
+          fail_on_unmatched_files: true
