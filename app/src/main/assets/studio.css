@@ -1,0 +1,33 @@
+/* DYNA STUDIO — desktop editor */
+#dwStudio{color:#eef4ff;background:#0a1220;border:1px solid #263b56;border-radius:20px;overflow:hidden;margin-top:18px;box-shadow:0 24px 70px #0008}
+#dwStudio *{box-sizing:border-box}
+#dwStudio .ds-top{display:flex;align-items:center;gap:10px;padding:12px 15px;background:#111e31;border-bottom:1px solid #263b56;flex-wrap:wrap}
+#dwStudio .ds-brand{font-weight:1000;letter-spacing:1.6px;margin-right:auto}.ds-brand em{font-style:normal;color:#f5ca28}
+#dwStudio button{background:#20334c;color:#eaf2ff;border:1px solid #35516f;border-radius:9px;padding:9px 12px;font-size:12px}
+#dwStudio button.primary{background:#f5ca28;color:#101827;border-color:#f5ca28}
+#dwStudio .ds-status{font-size:11px;color:#8da7c3;padding:8px 14px;border-bottom:1px solid #263b56}
+#dwStudio .ds-layout{display:grid;grid-template-columns:205px minmax(0,1fr) 220px;min-height:500px}
+#dwStudio .ds-side{background:#101b2c;padding:12px;min-width:0}
+#dwStudio .ds-side.left{border-right:1px solid #263b56}
+#dwStudio .ds-side.right{border-left:1px solid #263b56}
+#dwStudio .ds-heading{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#91aac5;margin:3px 0 12px}
+#dwStudio .ds-tree{font-size:12px;display:grid;gap:4px}
+#dwStudio .ds-tree button{text-align:left;background:transparent;border-color:transparent;padding:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dwStudio .ds-tree button.active{background:#1d3855;border-color:#4a7199;color:#f5ca28}
+#dwStudio .ds-viewport{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 35%,#203d5b,#0b1422 75%);min-height:500px}
+#dwStudio canvas{display:block;width:100%;height:100%;min-height:500px;touch-action:none}
+#dwStudio .ds-viewlabel{position:absolute;top:10px;left:12px;font-size:10px;letter-spacing:1px;color:#9eb8d4;pointer-events:none}
+#dwStudio .ds-viewhint{position:absolute;bottom:10px;left:12px;font-size:10px;color:#829bb5;pointer-events:none}
+#dwStudio .ds-inspector label{display:block;color:#9fb4cc;font-size:10px;margin:12px 0 4px}
+#dwStudio .ds-inspector input,#dwStudio .ds-inspector select,#dwStudio textarea{width:100%;background:#091321;color:#f2f6ff;border:1px solid #334d69;border-radius:8px;padding:8px;font-size:12px}
+#dwStudio .ds-inspector .ds-xyz{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#dwStudio .ds-inspector .ds-xyz input{min-width:0}
+#dwStudio .ds-bottom{border-top:1px solid #263b56;background:#0e1929;padding:12px}
+#dwStudio .ds-tabs{display:flex;gap:7px;margin-bottom:10px}
+#dwStudio .ds-tabs button.active{background:#f5ca28;color:#101827}
+#dwStudio .ds-bottom textarea{min-height:145px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4}
+#dwStudio .ds-help{font-size:11px;line-height:1.5;color:#8fa7c1;margin-top:8px}
+#dwStudio .ds-file{display:none}
+@media(max-width:900px){#dwStudio{display:none!important}}
+@media(max-width:950px){#dwStudio .ds-layout{grid-template-columns:155px minmax(0,1fr)}#dwStudio .ds-side.right{display:none}}
+@media(max-width:620px){#dwStudio .ds-layout{grid-template-columns:1fr}#dwStudio .ds-side.left{display:none}#dwStudio .ds-viewport,#dwStudio canvas{min-height:340px}}
