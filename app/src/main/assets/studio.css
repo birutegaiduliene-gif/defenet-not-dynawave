@@ -31,3 +31,13 @@
 @media(max-width:900px){#dwStudio{display:none!important}}
 @media(max-width:950px){#dwStudio .ds-layout{grid-template-columns:155px minmax(0,1fr)}#dwStudio .ds-side.right{display:none}}
 @media(max-width:620px){#dwStudio .ds-layout{grid-template-columns:1fr}#dwStudio .ds-side.left{display:none}#dwStudio .ds-viewport,#dwStudio canvas{min-height:340px}}
+
+#dwStudio .ds-ai-button{border-color:#b78c2b;color:#f5d76b;background:#293047}
+#dwStudio .ds-ai-panel{padding:14px 16px;background:linear-gradient(110deg,#172b43,#101a2b);border-bottom:1px solid #3a506a}
+#dwStudio .ds-ai-panel[hidden]{display:none}
+#dwStudio .ds-ai-title{font-size:11px;font-weight:900;letter-spacing:1.3px;color:#f5ca28;margin-bottom:9px}
+#dwStudio .ds-ai-title span{font-size:9px;color:#8da7c3;margin-left:8px;letter-spacing:.8px}
+#dwStudio .ds-ai-panel textarea{width:100%;resize:vertical;min-height:54px;background:#091321;color:#f2f6ff;border:1px solid #405b78;border-radius:10px;padding:10px;font:12px/1.5 inherit}
+#dwStudio .ds-ai-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+#dwStudio .ds-ai-actions span{font-size:10px;color:#91aac5}
+#dwStudio .ds-ai-actions button:disabled{opacity:.55}
