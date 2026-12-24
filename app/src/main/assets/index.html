@@ -64,6 +64,14 @@ body[data-theme="purple"]{--dw-bg:#100a1b;--dw-panel:#211632;--dw-tile:#35234e;-
 .dw-bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;max-width:1120px;margin:0 auto;padding:10px 8px max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--dw-panel) 94%,transparent);backdrop-filter:blur(18px);border:1px solid color-mix(in srgb,var(--dw-accent) 18%,transparent);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px #0002}.dw-bottom-nav button{background:transparent;color:var(--dw-muted);padding:6px 3px;font-size:10px;display:grid;justify-items:center;gap:3px}.dw-bottom-nav button span{font-size:21px}.dw-bottom-nav button.active{color:var(--dw-accent)}.hub-extra{background:var(--dw-panel);border:1px solid color-mix(in srgb,var(--dw-accent) 20%,transparent);border-radius:20px;padding:20px;margin-top:22px}
 @media(max-width:650px){.dw-app{padding:12px 13px 105px!important}.welcome-row{grid-template-columns:1fr;padding:24px 21px;min-height:300px}.hero-art{position:absolute;right:-20px;bottom:-22px;width:170px;height:150px;opacity:.7}.welcome-row>div:first-child{position:relative;z-index:2}.welcome-row p{max-width:240px}.experience-grid{grid-template-columns:1fr 1fr;gap:10px}.experience-art{height:125px}.experience-meta{padding:11px}.experience-meta b{font-size:11px}.experience-meta small{font-size:9px}.rating{font-size:9px}.quick-grid{grid-template-columns:1fr 1fr}.section-head h2{font-size:20px}}
 @media(max-width:380px){.experience-grid{grid-template-columns:1fr}.experience-art{height:145px}.welcome-row h2{font-size:35px}}
+
+.dw-chat-panel{max-width:850px;margin:12px auto;padding:18px}
+.dw-chat-log{height:min(48vh,420px);min-height:220px;overflow:auto;background:var(--dw-bg);border:1px solid color-mix(in srgb,var(--dw-accent) 20%,transparent);border-radius:14px;padding:12px;margin:14px 0}
+.dw-chat-message{padding:9px 11px;margin:7px 0;background:var(--dw-tile);border-radius:12px;overflow-wrap:anywhere}
+.dw-chat-message b{color:var(--dw-accent);font-size:12px}.dw-chat-message p{margin:5px 0 0;white-space:pre-wrap}
+.dw-chat-compose{display:flex;gap:8px;align-items:center}.dw-chat-compose input{flex:1;min-width:0;margin:0}.dw-chat-compose button{background:var(--dw-accent);color:var(--dw-ink)}
+.dw-publish-grid{display:grid;gap:10px}.dw-publish-grid textarea{width:100%;min-height:90px;padding:12px;background:var(--dw-bg);color:var(--dw-text);border:1px solid #46516a;border-radius:10px}
+@media(max-width:650px){.dw-chat-compose{align-items:stretch;flex-direction:column}.dw-chat-compose button{width:100%}}
 </style>
 </head>
 <body>
@@ -78,7 +86,7 @@ body[data-theme="purple"]{--dw-bg:#100a1b;--dw-panel:#211632;--dw-tile:#35234e;-
 <button class="experience-card" data-category="sandbox" data-search="sandbox world build create explore" onclick="startSandbox()"><div class="experience-art art-sandbox"><span class="art-label">SANDBOX</span><div class="block-scene"><i></i><b></b><em></em></div><span class="play-float">▶</span></div><div class="experience-meta"><div><b>Sandbox World</b><small>Build · Explore · Create</small></div><span class="rating">★ 4.8</span></div></button>
 <button class="experience-card" data-category="social" data-search="server browser multiplayer online social rooms" onclick="openDynawaveServers()"><div class="experience-art art-social"><span class="art-label">MULTIPLAYER</span><div class="social-orbs"><i>●</i><b>●</b><em>●</em></div><span class="play-float">▶</span></div><div class="experience-meta"><div><b>Server Browser</b><small>Find and join rooms</small></div><span class="rating">LIVE</span></div></button>
 </div>
-<section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openDynawaveServers()"><span>◉</span><b>Servers</b><small>Join a room</small></button><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button></div></section>
+<section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openDynawaveServers()"><span>◉</span><b>Servers</b><small>Join a room</small></button><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button><button onclick="openDwChat()"><span>💬</span><b>Chat</b><small>Talk to players</small></button></div></section>
 <div id="hubExtra" class="hub-extra hidden"></div>
 <nav class="dw-bottom-nav"><button class="active" onclick="showHubTab('home',this)"><span>⌂</span>Home</button><button onclick="showHubTab('games',this)"><span>▦</span>Games</button><button onclick="showHubTab('create',this)"><span>＋</span>Create</button><button onclick="showHubTab('profile',this)"><span>♙</span>Profile</button></nav>
 </div>
@@ -99,6 +107,14 @@ body[data-theme="purple"]{--dw-bg:#100a1b;--dw-panel:#211632;--dw-tile:#35234e;-
 <div id="adminPanel" class="panel hidden"><h2>👑 DYNAWAVE ADMIN PANEL</h2><p class="note">Local demo tools for staff accounts dyna wave and 1q7543.</p><h3>Account moderation</h3><input id="adminTarget" placeholder="Username to ban or unban"><div class="grid"><button class="tile" onclick="adminBan(false)">🚫 BAN USER</button><button class="tile" onclick="adminBan(true)">✅ UNBAN USER</button></div><h3>Player display-name management</h3><input id="renameTarget" placeholder="Account username to change"><input id="renameDisplayName" maxlength="24" placeholder="New display name"><button class="tile" onclick="adminRenamePlayer()">✏️ CHANGE PLAYER NAME</button><p id="renameStatus" class="note"></p>
 <h3>Saved reports</h3><button class="tile" onclick="showAdminReports()">📋 VIEW REPORTS</button><pre id="adminReports" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p id="adminStatus" class="note"></p><button class="tile" onclick="closePanels()">← BACK</button></div>
 <div id="reportPanel" class="panel hidden"><h2>📝 Report a problem</h2><textarea id="reportText" placeholder="Describe the problem" style="width:100%;min-height:100px;padding:12px;background:#10131c;color:white;border:1px solid #46516a;border-radius:8px"></textarea><button class="primary" onclick="saveReport()">SUBMIT REPORT</button><p id="reportStatus" class="note"></p><button class="tile" onclick="closePanels()">← BACK</button></div>
+<div id="dwChatPanel" class="panel dw-chat-panel hidden">
+<h2>💬 DYNAWAVE Player Chat</h2>
+<p class="note">Chat demo. Messages are saved on this device until DYNAWAVE's online chat server is connected. Swearing is censored, not an automatic ban.</p>
+<div id="dwChatLog" class="dw-chat-log" aria-live="polite"></div>
+<div class="dw-chat-compose"><input id="dwChatInput" maxlength="180" placeholder="Write a message..." autocomplete="off"><button onclick="sendDwChat()">SEND</button></div>
+<p id="dwChatStatus" class="note"></p>
+<button class="tile" onclick="closeDwChat()">← BACK</button>
+</div>
 <div id="dwServerBrowser" class="panel hidden" style="max-width:850px;margin:12px auto;padding:18px">
 <h2>🌐 DYNAWAVE SERVER BROWSER</h2>
 <p class="note">Create a room or join another player's room.</p>
@@ -182,7 +198,7 @@ function updateHUD(){document.getElementById('health').textContent='❤️ Healt
 function loop(){if(!running)return;const dt=Math.min(clock.getDelta(),.04);if(mode==='fps'){const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,speed=8*dt;moveWithCollisions((-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed);camera.position.x=Math.max(-24,Math.min(24,camera.position.x));camera.position.z=Math.max(-24,Math.min(24,camera.position.z));camera.position.y=playerY;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;const now=performance.now();enemies.forEach(e=>{if(!e.alive)return;const dx=camera.position.x-e.group.position.x,dz=camera.position.z-e.group.position.z,dist=Math.hypot(dx,dz);if(dist>2.1){e.group.position.x+=dx/dist*dt*1.15;e.group.position.z+=dz/dist*dt*1.15}else if(now-lastDamage>850){health=Math.max(0,health-5);lastDamage=now;updateHUD();if(health<=0){document.getElementById('status').textContent='💥 YOU WERE TAGGED! TAP RESET';running=false;renderer.setAnimationLoop(null)}}e.group.lookAt(camera.position.x,0,camera.position.z)})}else{const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,speed=8*dt;moveWithCollisions((-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed);camera.position.x=Math.max(-32,Math.min(32,camera.position.x));camera.position.z=Math.max(-32,Math.min(32,camera.position.z));camera.position.y=playerY+2;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;if(playerModel){playerModel.position.set(camera.position.x+Math.sin(yaw)*2.2,0,camera.position.z+Math.cos(yaw)*2.2);playerModel.rotation.y=yaw;animateAvatar(playerModel,performance.now()/1000,Math.min(1,Math.hypot(forward,side)))}}renderer.render(scene,camera)}
 
 
-function showHubTab(tab,button){const extra=document.getElementById('hubExtra');document.querySelectorAll('.dw-bottom-nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');else{const b=[...document.querySelectorAll('.dw-bottom-nav button')].find(x=>x.textContent.toLowerCase().includes(tab));if(b)b.classList.add('active')}const sections=document.querySelectorAll('#menu>.welcome-row,#menu>.section-head,#menu>.search-wrap,#menu>.category-row,#menu>#experienceGrid,#menu>.quick-tools');sections.forEach(el=>el.classList.toggle('hidden',tab!=='home'&&tab!=='games'));extra.classList.toggle('hidden',tab==='home');if(tab==='games')extra.innerHTML='<div class="eyebrow">GAME LIBRARY</div><h2>All experiences</h2><p class="note">Choose a world and jump straight in.</p><div class="grid"><button class="tile" onclick="startFPS()">🎯 DYNAWAVE FPS<small>Action arena</small></button><button class="tile" onclick="startSandbox()">🌎 Sandbox World<small>Build and explore</small></button><button class="tile" onclick="openDynawaveServers()">🌐 Server Browser<small>Multiplayer rooms</small></button></div>';if(tab==='create')extra.innerHTML='<div class="eyebrow">CREATOR HUB</div><h2>Make something awesome</h2><p>DYNA STUDIO editor is not connected yet. You can already explore the sandbox building world.</p><button class="primary" onclick="startSandbox()">OPEN SANDBOX BUILD MODE</button>';if(tab==='profile'){const u=localStorage.getItem('dwUser'),bal=readStore('dwDymandBalances',{});extra.innerHTML='<div class="eyebrow">PLAYER PROFILE</div><h2>'+(u?u:'Guest player')+'</h2><p class="note">'+(u?'Signed in on this device':'Log in to use your local demo account')+'</p><div class="panel"><b>💎 '+(u?(bal[u]||0).toLocaleString():'0')+' Dymands</b></div><div class="grid"><button class="tile" onclick="openAuth(false)">🔐 LOG IN</button><button class="tile" onclick="openAuth(true)">✨ SIGN UP</button><button class="tile" onclick="openReport()">📝 REPORT</button><button class="tile" onclick="openSettings()">⚙ SETTINGS</button></div>'+(u?'<button class="tile" onclick="logout()">↪ LOG OUT</button>':'')}}
+function showHubTab(tab,button){const extra=document.getElementById('hubExtra');document.querySelectorAll('.dw-bottom-nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');else{const b=[...document.querySelectorAll('.dw-bottom-nav button')].find(x=>x.textContent.toLowerCase().includes(tab));if(b)b.classList.add('active')}const sections=document.querySelectorAll('#menu>.welcome-row,#menu>.section-head,#menu>.search-wrap,#menu>.category-row,#menu>#experienceGrid,#menu>.quick-tools');sections.forEach(el=>el.classList.toggle('hidden',tab!=='home'&&tab!=='games'));extra.classList.toggle('hidden',tab==='home');if(tab==='games')extra.innerHTML='<div class="eyebrow">GAME LIBRARY</div><h2>All experiences</h2><p class="note">Choose a world and jump straight in.</p><div class="grid"><button class="tile" onclick="startFPS()">🎯 DYNAWAVE FPS<small>Action arena</small></button><button class="tile" onclick="startSandbox()">🌎 Sandbox World<small>Build and explore</small></button><button class="tile" onclick="openDynawaveServers()">🌐 Server Browser<small>Multiplayer rooms</small></button></div>';if(tab==='create'){if(isDwMobile()){extra.innerHTML='<div class="eyebrow">DYNASTUDIO</div><h2>Desktop creator tools</h2><p>DYNASTUDIO is hidden on mobile. Open DYNAWAVE on a desktop to create and publish games.</p>';}else{extra.innerHTML='<div class="eyebrow">DYNASTUDIO · PUBLISH</div><h2>Publish an experience</h2><p class="note">Add a name and description. DYNA AI runs a basic local safety pre-check before saving this demo listing.</p><div class="dw-publish-grid"><label>Game name<input id="dwPublishName" maxlength="40" placeholder="My awesome game"></label><label>Description<textarea id="dwPublishDescription" maxlength="600" placeholder="Describe your game..."></textarea></label><label>Extra content to check<textarea id="dwPublishContent" maxlength="2000" placeholder="Optional: paste NPC dialogue, game text or content notes for review..."></textarea></label><button class="primary" onclick="runDwPublishCheck()">🔎 CHECK & PUBLISH</button><p id="dwPublishStatus" class="note"></p><div id="dwPublishedList"></div></div>';renderDwPublishedGames();}}if(tab==='profile'){const u=localStorage.getItem('dwUser'),bal=readStore('dwDymandBalances',{});extra.innerHTML='<div class="eyebrow">PLAYER PROFILE</div><h2>'+(u?u:'Guest player')+'</h2><p class="note">'+(u?'Signed in on this device':'Log in to use your local demo account')+'</p><div class="panel"><b>💎 '+(u?(bal[u]||0).toLocaleString():'0')+' Dymands</b></div><div class="grid"><button class="tile" onclick="openAuth(false)">🔐 LOG IN</button><button class="tile" onclick="openAuth(true)">✨ SIGN UP</button><button class="tile" onclick="openReport()">📝 REPORT</button><button class="tile" onclick="openSettings()">⚙ SETTINGS</button></div>'+(u?'<button class="tile" onclick="logout()">↪ LOG OUT</button>':'')}}
 function filterExperienceCards(){const q=(document.getElementById('gameSearch').value||'').toLowerCase();document.querySelectorAll('.experience-card').forEach(c=>c.classList.toggle('hidden',!c.dataset.search.includes(q)))}
 function filterExperienceCategory(category,button){document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.experience-card').forEach(c=>c.classList.toggle('hidden',category!=='all'&&c.dataset.category!==category))}
 function setTheme(name){const allowed=['black','white','red','green','purple'];if(!allowed.includes(name))name='black';document.body.dataset.theme=name;try{localStorage.setItem('dwTheme',name)}catch(e){}document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('selected',b.dataset.themeChoice===name));const status=document.getElementById('themeStatus');if(status)status.textContent=name.charAt(0).toUpperCase()+name.slice(1)+' theme selected.'}
@@ -328,6 +344,81 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
     staffNames.forEach(name=>{if(a[name])a[name].role='staff';});
     localStorage.setItem('dwAccounts',JSON.stringify(a));
   }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+ const styles=['####','××××','****'];
+ const profanity=/\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|damn|crap)\b/gi;
+ function censor(text){return String(text).replace(profanity,()=>styles[Math.floor(Math.random()*styles.length)]);}
+ function draw(){
+  const log=document.getElementById('dwChatLog');if(!log)return;
+  log.replaceChildren();
+  readStore('dwLocalChatMessages',[]).slice(-100).forEach(m=>{
+   const row=document.createElement('div');row.className='dw-chat-message';
+   const name=document.createElement('b');name.textContent=m.user||'Guest';
+   const body=document.createElement('p');body.textContent=m.text||'';
+   row.append(name,body);log.append(row);
+  });
+  log.scrollTop=log.scrollHeight;
+ }
+ window.openDwChat=function(){
+  ['menu','auth','accountBar','settingsPanel'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
+  closePanels();document.getElementById('dwChatPanel').classList.remove('hidden');draw();
+ };
+ window.closeDwChat=function(){
+  document.getElementById('dwChatPanel').classList.add('hidden');
+  if(localStorage.getItem('dwUser'))showAccount();else showMenu();
+ };
+ window.sendDwChat=function(){
+  const input=document.getElementById('dwChatInput'),status=document.getElementById('dwChatStatus');
+  const raw=(input.value||'').trim();if(!raw){status.textContent='Type a message first.';return;}
+  const messages=readStore('dwLocalChatMessages',[]);
+  messages.push({user:localStorage.getItem('dwUser')||'Guest',text:censor(raw),createdAt:new Date().toISOString()});
+  writeStore('dwLocalChatMessages',messages.slice(-100));input.value='';
+  status.textContent='Message saved. Swearing is censored and does not automatically cause a ban.';draw();
+ };
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement?.id==='dwChatInput'){e.preventDefault();window.sendDwChat();}});
+ window.isDwMobile=function(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.matchMedia('(max-width: 650px)').matches;};
+ function hideMobileCreator(){
+  const create=[...document.querySelectorAll('.dw-bottom-nav button')].find(b=>b.textContent.toLowerCase().includes('create'));
+  if(create&&isDwMobile())create.classList.add('hidden');
+ }
+ const checks=[
+  {re:/\b(?:porn|pornographic|nudity|nude|explicit sex|sexual roleplay)\b/i,issue:'Sexual or explicit content',fix:'Remove the explicit material and replace it with age-appropriate content.'},
+  {re:/\b(?:rape|sexual assault|sexual exploitation)\b/i,issue:'Sexual violence or exploitation',fix:'Remove exploitative content and rewrite the scene safely.'},
+  {re:/\b(?:kill yourself|go die|i will kill you)\b/i,issue:'Threatening or self-harm encouraging language',fix:'Rewrite the dialogue without threats or encouragement of harm.'},
+  {re:/\b(?:credit card number|password dump|home address)\b/i,issue:'Potential private information',fix:'Remove private or sensitive personal information.'}
+ ];
+ window.runDwPublishCheck=function(){
+  const name=document.getElementById('dwPublishName').value.trim();
+  const desc=document.getElementById('dwPublishDescription').value.trim();
+  const content=document.getElementById('dwPublishContent').value.trim();
+  const status=document.getElementById('dwPublishStatus');
+  if(!name||!desc){status.textContent='Please add both a game name and description before publishing.';return;}
+  const source=name+'\n'+desc+'\n'+content;
+  const found=checks.filter(rule=>rule.re.test(source));
+  if(found.length){status.textContent='DYNA AI Safety Check found '+found.length+' possible issue(s): '+found.map(x=>x.issue+'. Suggested fix: '+x.fix).join(' ');return;}
+  const games=readStore('dwPublishedGames',[]);
+  games.unshift({name,description:desc,createdAt:new Date().toISOString()});
+  writeStore('dwPublishedGames',games.slice(0,30));
+  status.textContent='Pre-check passed. Saved on this device only; public publishing requires the DYNAWAVE publishing server.';
+  renderDwPublishedGames();
+ };
+ window.renderDwPublishedGames=function(){
+  const target=document.getElementById('dwPublishedList');if(!target)return;
+  target.replaceChildren();const games=readStore('dwPublishedGames',[]);
+  if(!games.length)return;
+  const heading=document.createElement('h3');heading.textContent='Saved publish drafts';target.append(heading);
+  games.forEach(game=>{
+   const card=document.createElement('div');card.className='panel';
+   const title=document.createElement('b');title.textContent=game.name;
+   const desc=document.createElement('p');desc.className='note';desc.textContent=game.description;
+   card.append(title,desc);target.append(card);
+  });
+ };
+ hideMobileCreator();
 })();
 </script>
 </body>
