@@ -4,7 +4,11 @@
   "description": "DYNAWAVE desktop app",
   "main": "main.js",
   "private": true,
-  "scripts": { "dist:win": "electron-builder --win nsis --x64" },
+  "scripts": {
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
+    "dist:linux": "electron-builder --linux AppImage deb --x64"
+  },
   "devDependencies": {
     "electron": "^34.0.0",
     "electron-builder": "^25.1.8"
@@ -12,12 +16,43 @@
   "build": {
     "appId": "com.dynawave.desktop",
     "productName": "DYNAWAVE",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js"],
-    "extraResources": [
-      { "from": "../app/src/main/assets/index.html", "to": "app/index.html" }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js"
     ],
-    "win": { "target": ["nsis"], "artifactName": "DYNAWAVE-Setup-${version}.${ext}" },
-    "nsis": { "oneClick": true, "perMachine": false, "allowToChangeInstallationDirectory": true }
+    "extraResources": [
+      {
+        "from": "../app/src/main/assets/index.html",
+        "to": "app/index.html"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "DYNAWAVE-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "artifactName": "DYNAWAVE-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "artifactName": "DYNAWAVE-${version}-linux-${arch}.${ext}",
+      "category": "Game"
+    }
   }
 }
