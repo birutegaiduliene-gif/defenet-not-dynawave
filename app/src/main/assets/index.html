@@ -232,6 +232,7 @@ input,textarea,select{font-size:16px}
 @media(max-width:900px){#menu .dw-bottom-nav button:nth-child(3){display:none!important}#dwClassicMenu .classic-tile.dwStudioAndroidHidden{display:none!important}}
 @media(max-width:420px){#dwClassicMenu{padding:16px 13px 28px}#dwClassicMenu .classic-head{gap:11px}#dwClassicMenu .classic-logo{width:56px;height:56px}#dwClassicMenu .classic-tagline{font-size:10px;letter-spacing:2px}}
 </style>
+  <link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <div id="menu" class="dw-app">
@@ -582,5 +583,6 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
  window.sendLiveGameChat=function(){const input=document.getElementById('dwGameChatInput'),text=(input.value||'').trim();if(!text)return;if(!socket||!socket.connected||!roomId){const e=document.getElementById('dwGameChatStatus');if(e)e.textContent='Not connected to a live server yet.';return;}socket.emit('chat:send',{text:censor(text)});input.value='';};
  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement?.id==='dwGameChatInput'){e.preventDefault();window.sendLiveGameChat();}});
 })();
-</script></body>
+</script>  <script src="studio.js"></script>
+</body>
 </html>
