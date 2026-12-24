@@ -1,0 +1,69 @@
+{
+  "name": "dyna-studio-desktop",
+  "version": "1.0.0",
+  "description": "DYNA STUDIO — desktop 3D world editor",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
+    "dist:linux": "electron-builder --linux AppImage --x64"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.dynawave.studio",
+    "productName": "DYNA STUDIO",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../desktop/preload.js",
+        "to": "preload.js"
+      },
+      {
+        "from": "../app/src/main/assets/studio.html",
+        "to": "app/studio.html"
+      },
+      {
+        "from": "../app/src/main/assets/studio.js",
+        "to": "app/studio.js"
+      },
+      {
+        "from": "../app/src/main/assets/studio.css",
+        "to": "app/studio.css"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "DYNA-STUDIO-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "artifactName": "DYNA-STUDIO-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "DYNA-STUDIO-${version}-linux-${arch}.${ext}",
+      "category": "Development"
+    }
+  }
+}
