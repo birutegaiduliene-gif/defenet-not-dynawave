@@ -7,7 +7,7 @@
   "scripts": {
     "dist:win": "electron-builder --win nsis --x64",
     "dist:mac": "electron-builder --mac dmg --x64 --arm64",
-    "dist:linux": "electron-builder --linux AppImage deb --x64"
+    "dist:linux": "electron-builder --linux AppImage --x64"
   },
   "devDependencies": {
     "electron": "^34.0.0",
@@ -48,8 +48,7 @@
     },
     "linux": {
       "target": [
-        "AppImage",
-        "deb"
+        "AppImage"
       ],
       "artifactName": "DYNAWAVE-${version}-linux-${arch}.${ext}",
       "category": "Game"
