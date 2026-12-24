@@ -207,6 +207,28 @@ input,textarea,select{font-size:16px}
 .dw-chat-log,.lobby-chat{overscroll-behavior:contain}
 @media(hover:hover){button:hover{filter:brightness(1.08)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* DYNAWAVE Classic Easter egg — separate home UI, shared game entry points */
+#dwClassicMenu{max-width:920px;margin:0 auto;padding:22px 18px 36px;color:#f7f8fc;min-height:100vh;background:radial-gradient(ellipse at 38% 0%,#1d355b,#0b1020 70%)}
+#dwClassicMenu.hidden{display:none!important}
+#dwClassicMenu .classic-head{display:flex;align-items:center;gap:14px;padding:8px 3px 22px;border-bottom:1px solid #665c2d;margin-bottom:20px}
+#dwClassicMenu .classic-logo{width:62px;height:62px;flex:none;border:0;border-radius:19px;background:linear-gradient(145deg,#ffe36b,#f5a623);color:#10131c;box-shadow:0 5px 0 #9e661b;font-size:34px;font-weight:1000;cursor:pointer}
+#dwClassicMenu .classic-brand{font-size:clamp(25px,6vw,36px);font-weight:900;letter-spacing:3px}
+#dwClassicMenu .classic-tagline{font-size:12px;letter-spacing:3px;color:#aebbd0;margin-top:5px}
+#dwClassicMenu .classic-gear{margin-left:auto;background:#171d2b;color:white;border:1px solid #665c2d;border-radius:16px;font-size:23px}
+#dwClassicMenu .classic-discover{background:#171d2b;border:1px solid #ffffff20;border-radius:18px;padding:18px;margin-bottom:18px}
+#dwClassicMenu .classic-kicker{font-size:11px;letter-spacing:3px;font-weight:900;color:#f5ca28;margin-bottom:9px}
+#dwClassicMenu .classic-hero{background:linear-gradient(135deg,#ffe06a,#f49b2f);color:#171717;border-radius:20px;padding:24px;margin-bottom:20px;box-shadow:0 7px 0 #8e5926}
+#dwClassicMenu .classic-hero h2{font-size:clamp(29px,7vw,42px);line-height:1.04;margin:0 0 12px;font-weight:1000}
+#dwClassicMenu .classic-hero p{font-size:15px;line-height:1.55;color:#392b18;margin:0 0 18px}
+#dwClassicMenu .classic-play{background:#171717;color:#f5ca28;border-radius:12px;padding:14px 22px;font-size:17px}
+#dwClassicMenu .classic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#dwClassicMenu .classic-tile{min-height:110px;text-align:left;background:#252e41;color:#fff;border:1px solid #ffffff18;border-radius:17px;padding:17px}
+#dwClassicMenu .classic-tile span{display:block;font-size:28px;margin-bottom:9px}
+#dwClassicMenu .classic-tile small{display:block;color:#b9c4d5;font-weight:normal;margin-top:5px}
+#dwClassicMenu .classic-footer{text-align:center;color:#aeb6c9;font-size:11px;margin-top:20px}
+#menu .brand-lockup .logo{cursor:pointer}
+@media(max-width:420px){#dwClassicMenu{padding:16px 13px 28px}#dwClassicMenu .classic-head{gap:11px}#dwClassicMenu .classic-logo{width:56px;height:56px}#dwClassicMenu .classic-tagline{font-size:10px;letter-spacing:2px}}
 </style>
 </head>
 <body>
@@ -224,6 +246,23 @@ input,textarea,select{font-size:16px}
 <section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button><button onclick="openDwChat()"><span>💬</span><b>Chat</b><small>Talk to players</small></button></div></section>
 <div id="hubExtra" class="hub-extra hidden"></div>
 <nav class="dw-bottom-nav"><button class="active" onclick="showHubTab('home',this)"><span>⌂</span>Home</button><button onclick="showHubTab('games',this)"><span>▦</span>Games</button><button onclick="showHubTab('create',this)"><span>＋</span>Create</button><button onclick="showHubTab('profile',this)"><span>♙</span>Profile</button></nav>
+</div>
+
+<div id="dwClassicMenu" class="hidden">
+ <header class="classic-head">
+  <button class="classic-logo dwClassicModeToggle" aria-label="Switch to V2 Beta">D</button>
+  <div><div class="classic-brand">DYNAWAVE</div><div class="classic-tagline">PLAY · CREATE · EXPLORE</div></div>
+  <button class="classic-gear" onclick="openSettings()" aria-label="Settings">⚙</button>
+ </header>
+ <section class="classic-discover"><div class="classic-kicker">DISCOVER</div><div style="font-size:14px;color:#c3cede">Find your next experience in DYNAWAVE.</div></section>
+ <section class="classic-hero"><div class="classic-kicker" style="color:#33220c">READY TO PLAY?</div><h2>Ready to play?</h2><p>Jump into an experience, explore new worlds, and have fun.</p><button class="classic-play" onclick="startFPS()">PLAY FPS ↗</button></section>
+ <div class="classic-grid">
+  <button class="classic-tile" onclick="startFPS()"><span>🎯</span><b>DYNAWAVE FPS</b><small>Action arena</small></button>
+  <button class="classic-tile" onclick="startSandbox()"><span>🌎</span><b>Sandbox World</b><small>Build and explore</small></button>
+  <button class="classic-tile" onclick="showHubTab('create')"><span>✦</span><b>DYNA STUDIO</b><small>Create experiences</small></button>
+  <button class="classic-tile" onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Customize DYNAWAVE</small></button>
+ </div>
+ <div class="classic-footer">Tap the D logo to return to V2 Beta</div>
 </div>
 <div id="settingsPanel" class="panel hidden"><h2>⚙️ Settings</h2><p class="note">Choose the look of your DYNAWAVE home screen. Your theme is saved on this device.</p><h3>Color theme</h3><div class="theme-grid">
 <button class="tile theme-choice" data-theme-choice="black" onclick="setTheme('black')"><span class="theme-dot" style="background:#090b10"></span><b>Black</b><small>Dark original</small></button>
@@ -346,6 +385,35 @@ function closeSettings(){document.getElementById('settingsPanel').classList.add(
 try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black')}ensureAccounts();if(localStorage.getItem('dwUser'))showAccount();
 </script>
 
+
+<script>
+/* Reversible Classic / V2 Beta home-screen toggle. Game functions remain shared. */
+(function(){
+ const modern=document.getElementById('menu');
+ const classic=document.getElementById('dwClassicMenu');
+ if(!modern||!classic)return;
+ function setClassic(enabled){
+  modern.classList.toggle('hidden',enabled);
+  classic.classList.toggle('hidden',!enabled);
+  try{localStorage.setItem('dwClassicMode',enabled?'1':'0')}catch(e){}
+  document.body.dataset.dwHomeTheme=enabled?'classic':'v2';
+ }
+ function toggle(){setClassic(classic.classList.contains('hidden'))}
+ document.querySelectorAll('.brand-lockup .logo,.dwClassicModeToggle').forEach(el=>{
+  el.setAttribute('role','button');el.setAttribute('tabindex','0');
+  el.setAttribute('aria-label','Toggle Classic and V2 Beta themes');
+  el.addEventListener('click',toggle);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+ });
+ const originalOpenSettings=window.openSettings;
+ window.openSettings=function(){const wasClassic=!classic.classList.contains('hidden');try{sessionStorage.setItem('dwReturnClassic',wasClassic?'1':'0')}catch(e){}classic.classList.add('hidden');modern.classList.add('hidden');originalOpenSettings()};
+ const originalCloseSettings=window.closeSettings;
+ window.closeSettings=function(){document.getElementById('settingsPanel').classList.add('hidden');let back=false;try{back=sessionStorage.getItem('dwReturnClassic')==='1'}catch(e){}if(back)setClassic(true);else{setClassic(false);if(localStorage.getItem('dwUser'))showAccount();else showMenu()}};
+ let saved=false;try{saved=localStorage.getItem('dwClassicMode')==='1'}catch(e){}
+ if(saved)setClassic(true);
+ window.toggleDwHomeTheme=toggle;
+})();
+</script>
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 
 <script>
