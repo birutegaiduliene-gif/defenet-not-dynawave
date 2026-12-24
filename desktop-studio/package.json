@@ -35,6 +35,10 @@
       {
         "from": "../app/src/main/assets/studio.css",
         "to": "app/studio.css"
+      },
+      {
+        "from": "node_modules/three/build/three.min.js",
+        "to": "app/three.min.js"
       }
     ],
     "win": {
@@ -61,5 +65,8 @@
       "artifactName": "DYNA-STUDIO-${version}-linux-${arch}.${ext}",
       "category": "Development"
     }
+  },
+  "dependencies": {
+    "three": "^0.160.0"
   }
 }
