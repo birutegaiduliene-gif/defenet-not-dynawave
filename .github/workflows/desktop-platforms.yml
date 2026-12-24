@@ -45,6 +45,5 @@ jobs:
           name: DYNAWAVE-Linux-Installer
           path: |
             desktop/dist/*.AppImage
-            desktop/dist/*.deb
           if-no-files-found: error
           retention-days: 30
