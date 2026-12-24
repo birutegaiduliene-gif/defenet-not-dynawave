@@ -1,4 +1,5 @@
 name: DYNAWAVE macOS and Linux builds
+
 on:
   workflow_dispatch:
   push:
@@ -7,6 +8,10 @@ on:
       - 'desktop/**'
       - 'app/src/main/assets/index.html'
       - '.github/workflows/desktop-platforms.yml'
+
+permissions:
+  contents: write
+
 jobs:
   macos:
     runs-on: macos-latest
@@ -27,6 +32,15 @@ jobs:
           path: desktop/dist/*.dmg
           if-no-files-found: error
           retention-days: 30
+      - name: Publish direct-download release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: DYNAWAVE 1.0.0
+          make_latest: true
+          files: desktop/dist/*.dmg
+          fail_on_unmatched_files: true
+
   linux:
     runs-on: ubuntu-latest
     steps:
@@ -43,7 +57,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: DYNAWAVE-Linux-Installer
-          path: |
-            desktop/dist/*.AppImage
+          path: desktop/dist/*.AppImage
           if-no-files-found: error
           retention-days: 30
+      - name: Publish direct-download release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: DYNAWAVE 1.0.0
+          make_latest: true
+          files: desktop/dist/*.AppImage
+          fail_on_unmatched_files: true
