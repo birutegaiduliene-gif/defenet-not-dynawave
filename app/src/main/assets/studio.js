@@ -8,12 +8,14 @@ function isMobile(){return window.matchMedia('(max-width:900px)').matches}
 function mount(){
  if(isMobile())return;
  const host=document.getElementById('hubExtra');if(!host)return;
- host.innerHTML='<section id="dwStudio"><div class="ds-top"><div class="ds-brand">DYNA<em> STUDIO</em></div><button id="dsImport">⇧ Import Roblox place</button><input id="dsFile" class="ds-file" type="file" accept=".rbxlx,.xml,.lua,.luau,.txt"><button id="dsAdd">＋ Part</button><button id="dsAddScript">＋ Script</button><button id="dsSave" class="primary">Save project</button><button id="dsExport">Export .rbxlx</button></div><div class="ds-status" id="dsStatus">Ready · New DYNA project · Import a .rbxlx file from Roblox Studio</div><div class="ds-layout"><aside class="ds-side left"><div class="ds-heading">EXPLORER</div><div class="ds-tree" id="dsTree"></div><div class="ds-help">Select an object to edit its properties. Imported Roblox meshes are represented with editable placeholder geometry where full mesh data is unavailable.</div></aside><div class="ds-viewport"><div class="ds-viewlabel">3D VIEWPORT · DYNA ENGINE</div><canvas id="dsCanvas"></canvas><div class="ds-viewhint">Drag: orbit · Scroll: zoom · Click: select</div></div><aside class="ds-side right"><div class="ds-heading">PROPERTIES</div><div class="ds-inspector" id="dsInspector"><div class="ds-help">Select an object to inspect it.</div></div></aside></div><div class="ds-bottom"><div class="ds-tabs"><button class="active" data-tab="scripts">SCRIPT EDITOR · LUAU</button><button data-tab="output">OUTPUT</button></div><div id="dsScriptPane"><select id="dsScriptSelect" style="max-width:260px;margin-bottom:8px;background:#091321;color:#eef4ff;border:1px solid #334d69;padding:8px;border-radius:8px"></select><textarea id="dsCode" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="-- Select or create a Script to edit Luau code"></textarea><div class="ds-help">Luau source editor. Script text is preserved on import/export. DYNA STUDIO does not execute Roblox server/client APIs; use Roblox Studio to run scripts that depend on the Roblox engine.</div></div><div id="dsOutput" class="ds-help" hidden>Output is clear. Import warnings and project actions appear here.</div></div></section>';
+ host.innerHTML='<section id="dwStudio"><div class="ds-top"><div class="ds-brand">DYNA<em> STUDIO</em></div><button id="dsImport">⇧ Import Roblox place</button><input id="dsFile" class="ds-file" type="file" accept=".rbxlx,.xml,.lua,.luau,.txt"><button id="dsAdd">＋ Part</button><button id="dsAddScript">＋ Script</button><button id="dsSave" class="primary">Save project</button><button id="dsOpenProject">Open .dyna</button><input id="dsProjectFile" class="ds-file" type="file" accept=".dyna,.json"><button id="dsExport">Export .rbxlx</button></div><div class="ds-status" id="dsStatus">Ready · New DYNA project · Import a .rbxlx file from Roblox Studio</div><div class="ds-layout"><aside class="ds-side left"><div class="ds-heading">EXPLORER</div><div class="ds-tree" id="dsTree"></div><div class="ds-help">Select an object to edit its properties. Imported Roblox meshes are represented with editable placeholder geometry where full mesh data is unavailable.</div></aside><div class="ds-viewport"><div class="ds-viewlabel">3D VIEWPORT · DYNA ENGINE</div><canvas id="dsCanvas"></canvas><div class="ds-viewhint">Drag: orbit · Scroll: zoom · Click: select</div></div><aside class="ds-side right"><div class="ds-heading">PROPERTIES</div><div class="ds-inspector" id="dsInspector"><div class="ds-help">Select an object to inspect it.</div></div></aside></div><div class="ds-bottom"><div class="ds-tabs"><button class="active" data-tab="scripts">SCRIPT EDITOR · LUAU</button><button data-tab="output">OUTPUT</button></div><div id="dsScriptPane"><select id="dsScriptSelect" style="max-width:260px;margin-bottom:8px;background:#091321;color:#eef4ff;border:1px solid #334d69;padding:8px;border-radius:8px"></select><textarea id="dsCode" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="-- Select or create a Script to edit Luau code"></textarea><div class="ds-help">Luau source editor. Script text is preserved on import/export. DYNA STUDIO does not execute Roblox server/client APIs; use Roblox Studio to run scripts that depend on the Roblox engine.</div></div><div id="dsOutput" class="ds-help" hidden>Output is clear. Import warnings and project actions appear here.</div></div></section>';
  document.getElementById('dsImport').onclick=()=>document.getElementById('dsFile').click();
  document.getElementById('dsFile').onchange=importFile;
  document.getElementById('dsAdd').onclick=()=>{state.objects.push({name:'Part '+(state.objects.length+1),className:'Part',position:[0,1,0],size:[2,2,2],color:'#4c9be8',anchored:true});state.selected=state.objects.length-1;changed();};
  document.getElementById('dsAddScript').onclick=()=>{state.scripts.push({name:'Script '+(state.scripts.length+1),className:'Script',source:'-- New Luau script\nprint("Hello from DYNA STUDIO")'});state.activeScript=state.scripts.length-1;renderScripts();setStatus('New Luau script created.');};
  document.getElementById('dsSave').onclick=saveProject;
+ document.getElementById('dsOpenProject').onclick=()=>document.getElementById('dsProjectFile').click();
+ document.getElementById('dsProjectFile').onchange=openProject;
  document.getElementById('dsExport').onclick=exportPlace;
  document.querySelectorAll('#dwStudio [data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#dwStudio [data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('dsScriptPane').hidden=b.dataset.tab!=='scripts';document.getElementById('dsOutput').hidden=b.dataset.tab!=='output';});
  document.getElementById('dsCode').addEventListener('input',()=>{const s=state.scripts[state.activeScript];if(s){s.source=document.getElementById('dsCode').value;state.dirty=true;setStatus('Unsaved script changes');}});
@@ -28,8 +30,58 @@ function renderInspector(){const el=document.getElementById('dsInspector');if(!e
 function renderScripts(){const sel=document.getElementById('dsScriptSelect'),code=document.getElementById('dsCode');if(!sel||!code)return;sel.innerHTML=state.scripts.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' ('+esc(s.className)+')</option>').join('');if(state.activeScript<0&&state.scripts.length)state.activeScript=0;sel.value=state.activeScript;code.value=state.scripts[state.activeScript]?.source||'';sel.onchange=()=>{state.activeScript=+sel.value;code.value=state.scripts[state.activeScript]?.source||''};}
 function parseVec(text,fallback){if(!text)return fallback;const m=text.match(/[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/g);return m&&m.length>=3?m.slice(0,3).map(Number):fallback}
 function prop(item,name){const p=item.querySelector(':scope > Properties > *[name="'+name+'"]');return p?.textContent?.trim()||''}
-function importFile(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const xml=new DOMParser().parseFromString(String(reader.result),'application/xml');if(xml.querySelector('parsererror'))throw Error('This is not a valid Roblox XML place (.rbxlx).');const items=[...xml.querySelectorAll('Item')];const objects=[],scripts=[];for(const item of items){const cls=item.getAttribute('class')||'';const name=prop(item,'Name')||cls;if(/^(Part|MeshPart|UnionOperation|WedgePart|CornerWedgePart|SpawnLocation|TrussPart)$/.test(cls)){const size=parseVec(prop(item,'size'),[2,2,2]);const cf=prop(item,'CFrame')||prop(item,'CoordinateFrame');const pos=parseVec(prop(item,'Position')||cf,[0,1,0]);let color='#8da6bf';const c=item.querySelector('Properties Color3');if(c){const v=parseVec(c.textContent,[.5,.5,.5]);color='#'+v.map(n=>Math.max(0,Math.min(255,Math.round(n*255))).toString(16).padStart(2,'0')).join('')}objects.push({name,className:cls,position:pos,size,color,anchored:prop(item,'Anchored')!=='false'});}if(/^(Script|LocalScript|ModuleScript)$/.test(cls)){const src=prop(item,'Source');scripts.push({name,className:cls,source:src||'-- Source not available in this place export'});}}
-if(!objects.length)throw Error('No supported BasePart objects were found in this .rbxlx file.');state.objects=objects;state.scripts=scripts;state.selected=0;state.activeScript=scripts.length?0:-1;changed();renderScripts();setStatus('Imported '+file.name+' · '+objects.length+' parts · '+scripts.length+' scripts. Meshes use placeholder geometry.');logOutput('Imported '+file.name+'. Imported parts and accessible script source. Unsupported Roblox services/assets are not executed.');}catch(err){setStatus('Import failed: '+err.message);logOutput('Import failed: '+err.message)}e.target.value=''};reader.readAsText(file)}
+function importFile(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const raw=String(reader.result||'');
+   if(/\\.(lua|luau|txt)$/i.test(file.name)){
+    state.scripts.push({name:file.name.replace(/\\.[^.]+$/,''),className:'Script',source:raw});
+    state.activeScript=state.scripts.length-1;renderTree();renderScripts();
+    state.dirty=true;setStatus('Imported Luau source · '+file.name);logOutput('Imported standalone Luau source file. Roblox engine APIs are not executed inside DYNA STUDIO.');return;
+   }
+   const xml=new DOMParser().parseFromString(raw,'application/xml');
+   if(xml.querySelector('parsererror'))throw Error('This is not a valid Roblox XML place (.rbxlx).');
+   const items=[...xml.querySelectorAll('Item')],objects=[],scripts=[];
+   for(const item of items){
+    const cls=item.getAttribute('class')||'',name=prop(item,'Name')||cls;
+    if(/^(Part|MeshPart|UnionOperation|WedgePart|CornerWedgePart|SpawnLocation|TrussPart)$/.test(cls)){
+     const size=parseVec(prop(item,'size'),[2,2,2]),cf=prop(item,'CFrame')||prop(item,'CoordinateFrame');
+     const pos=parseVec(prop(item,'Position')||cf,[0,1,0]);
+     let color='#8da6bf';const c=item.querySelector('Properties Color3');
+     if(c){const v=parseVec(c.textContent,[.5,.5,.5]);color='#'+v.map(n=>Math.max(0,Math.min(255,Math.round(n*255))).toString(16).padStart(2,'0')).join('');}
+     objects.push({name,className:cls,position:pos,size,color,anchored:prop(item,'Anchored')!=='false'});
+    }
+    if(/^(Script|LocalScript|ModuleScript)$/.test(cls)){
+     const src=prop(item,'Source');scripts.push({name,className:cls,source:src||'-- Source not available in this place export'});
+    }
+   }
+   if(!objects.length)throw Error('No supported BasePart objects were found in this .rbxlx file.');
+   state.objects=objects;state.scripts=scripts;state.selected=0;state.activeScript=scripts.length?0:-1;
+   changed();renderScripts();setStatus('Imported '+file.name+' · '+objects.length+' parts · '+scripts.length+' scripts. Meshes use placeholder geometry.');
+   logOutput('Imported '+file.name+'. Imported supported parts and accessible script source. Unsupported Roblox services/assets are not executed.');
+  }catch(err){setStatus('Import failed: '+err.message);logOutput('Import failed: '+err.message);}
+  finally{e.target.value='';}
+ };
+ reader.readAsText(file);
+}
+function openProject(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result||''));
+   if(data.format!=='DYNAWAVE-STUDIO'||!Array.isArray(data.objects)||!Array.isArray(data.scripts))throw Error('Not a valid DYNA STUDIO project.');
+   state.objects=data.objects;state.scripts=data.scripts;state.selected=state.objects.length?0:-1;state.activeScript=state.scripts.length?0:-1;
+   state.dirty=false;changed();state.dirty=false;renderScripts();
+   setStatus('Opened '+file.name+' · '+state.objects.length+' objects · '+state.scripts.length+' scripts.');
+   logOutput('Project loaded successfully.');
+  }catch(err){setStatus('Open failed: '+err.message);logOutput('Open failed: '+err.message);}
+  finally{e.target.value='';}
+ };
+ reader.readAsText(file);
+}
 function logOutput(msg){const o=document.getElementById('dsOutput');if(o){o.hidden=false;o.textContent=msg;document.querySelector('#dwStudio [data-tab="output"]').click()}}
 function saveProject(){const data={format:'DYNAWAVE-STUDIO',version:1,objects:state.objects,scripts:state.scripts};download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'dynawave-project.dyna');state.dirty=false;setStatus('Project saved as dynawave-project.dyna');}
 function exportPlace(){const items=state.objects.map((o,i)=>'<Item class="Part" referent="RBX'+i+'"><Properties><string name="Name">'+xmlEsc(o.name)+'</string><bool name="Anchored">'+(o.anchored?'true':'false')+'</bool><CoordinateFrame name="CFrame"><X>'+o.position[0]+'</X><Y>'+o.position[1]+'</Y><Z>'+o.position[2]+'</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>'+o.size[0]+'</X><Y>'+o.size[1]+'</Y><Z>'+o.size[2]+'</Z></Vector3></Properties></Item>').join('');const scripts=state.scripts.map((s,i)=>'<Item class="'+(s.className==='LocalScript'?'LocalScript':s.className==='ModuleScript'?'ModuleScript':'Script')+'" referent="RBS'+i+'"><Properties><string name="Name">'+xmlEsc(s.name)+'</string><ProtectedString name="Source"><![CDATA['+String(s.source||'').replace(/]]>/g,']]]]><![CDATA[>')+']]></ProtectedString></Properties></Item>').join('');download(new Blob(['<?xml version="1.0" encoding="utf-8"?><roblox version="4">'+items+scripts+'</roblox>'],{type:'application/xml'}),'dynawave-place.rbxlx');setStatus('Exported editable place XML. Open it in Roblox Studio to inspect/continue; unsupported assets are not included.');}
