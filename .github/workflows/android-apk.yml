@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -31,9 +31,19 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Rename APK for public download
+        run: cp app/build/outputs/apk/debug/app-debug.apk DYNAWAVE-Android.apk
+      - name: Keep workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: DYNAWAVE-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: DYNAWAVE-Android.apk
           if-no-files-found: error
+      - name: Publish direct-download release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: DYNAWAVE 1.0.0
+          make_latest: true
+          files: DYNAWAVE-Android.apk
+          fail_on_unmatched_files: true
