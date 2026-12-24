@@ -84,9 +84,9 @@ body[data-theme="purple"]{--dw-bg:#100a1b;--dw-panel:#211632;--dw-tile:#35234e;-
 <div class="experience-grid" id="experienceGrid">
 <button class="experience-card" data-category="action" data-search="dynawave fps shooter battle arena action" onclick="startFPS()"><div class="experience-art art-battle"><span class="art-label">ACTION</span><div class="mini-world"><i></i><b></b><em></em></div><span class="play-float">▶</span></div><div class="experience-meta"><div><b>DYNAWAVE FPS</b><small>Battle arena · 3D action</small></div><span class="rating">★ 4.9</span></div></button>
 <button class="experience-card" data-category="sandbox" data-search="sandbox world build create explore" onclick="startSandbox()"><div class="experience-art art-sandbox"><span class="art-label">SANDBOX</span><div class="block-scene"><i></i><b></b><em></em></div><span class="play-float">▶</span></div><div class="experience-meta"><div><b>Sandbox World</b><small>Build · Explore · Create</small></div><span class="rating">★ 4.8</span></div></button>
-<button class="experience-card" data-category="social" data-search="server browser multiplayer online social rooms" onclick="openDynawaveServers()"><div class="experience-art art-social"><span class="art-label">MULTIPLAYER</span><div class="social-orbs"><i>●</i><b>●</b><em>●</em></div><span class="play-float">▶</span></div><div class="experience-meta"><div><b>Server Browser</b><small>Find and join rooms</small></div><span class="rating">LIVE</span></div></button>
+
 </div>
-<section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openDynawaveServers()"><span>◉</span><b>Servers</b><small>Join a room</small></button><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button><button onclick="openDwChat()"><span>💬</span><b>Chat</b><small>Talk to players</small></button></div></section>
+<section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button><button onclick="openDwChat()"><span>💬</span><b>Chat</b><small>Talk to players</small></button></div></section>
 <div id="hubExtra" class="hub-extra hidden"></div>
 <nav class="dw-bottom-nav"><button class="active" onclick="showHubTab('home',this)"><span>⌂</span>Home</button><button onclick="showHubTab('games',this)"><span>▦</span>Games</button><button onclick="showHubTab('create',this)"><span>＋</span>Create</button><button onclick="showHubTab('profile',this)"><span>♙</span>Profile</button></nav>
 </div>
@@ -109,26 +109,15 @@ body[data-theme="purple"]{--dw-bg:#100a1b;--dw-panel:#211632;--dw-tile:#35234e;-
 <div id="reportPanel" class="panel hidden"><h2>📝 Report a problem</h2><textarea id="reportText" placeholder="Describe the problem" style="width:100%;min-height:100px;padding:12px;background:#10131c;color:white;border:1px solid #46516a;border-radius:8px"></textarea><button class="primary" onclick="saveReport()">SUBMIT REPORT</button><p id="reportStatus" class="note"></p><button class="tile" onclick="closePanels()">← BACK</button></div>
 <div id="dwChatPanel" class="panel dw-chat-panel hidden">
 <h2>💬 DYNAWAVE Player Chat</h2>
-<p class="note">Chat demo. Messages are saved on this device until DYNAWAVE's online chat server is connected. Swearing is censored, not an automatic ban.</p>
+<p class="note">Lobby chat preview. In-game server chat is live when the multiplayer service is connected. Swearing is censored, not an automatic ban.</p>
 <div id="dwChatLog" class="dw-chat-log" aria-live="polite"></div>
 <div class="dw-chat-compose"><input id="dwChatInput" maxlength="180" placeholder="Write a message..." autocomplete="off"><button onclick="sendDwChat()">SEND</button></div>
 <p id="dwChatStatus" class="note"></p>
 <button class="tile" onclick="closeDwChat()">← BACK</button>
 </div>
-<div id="dwServerBrowser" class="panel hidden" style="max-width:850px;margin:12px auto;padding:18px">
-<h2>🌐 DYNAWAVE SERVER BROWSER</h2>
-<p class="note">Create a room or join another player's room.</p>
-<label for="dwServerName">Server name</label>
-<input id="dwServerName" maxlength="30" placeholder="My server">
-<div class="grid"><button class="primary" id="dwCreateServer">CREATE SERVER</button><button class="tile" id="dwRefreshServers">↻ REFRESH LIST</button></div>
-<p id="dwServerStatus" class="note">Set up your online server URL to connect.</p>
-<div id="dwServerList"></div>
-<div id="dwRoomInfo" class="panel hidden"><h3 id="dwRoomTitle"></h3><p id="dwRoomPlayers"></p><button class="tile" id="dwLeaveServer">LEAVE SERVER</button></div>
-<button class="tile" onclick="closeDynawaveServers()">← BACK TO MENU</button>
-</div>
-<div id="game">
-<div id="top"><button onclick="exitGame()">← MENU</button><button onclick="reloadWorld()">↻ RESET</button></div>
-<div id="hud">DYNAWAVE<br><span id="gameDymands">💎 Dymands: 0</span><br><span id="health">❤️ Health: 100</span><br><span id="score">🎯 Score: 0</span><br><button id="gameAdminButton" class="hidden" onclick="openGameAdmin()">⚙ ADMIN MENU</button></div>
+<div id="game"><div id="dwGameChat" style="position:absolute;z-index:9;right:12px;top:58px;width:min(310px,42vw);max-height:48vh;background:#101522ef;border:1px solid #71809a;border-radius:12px;padding:10px;display:none;pointer-events:auto;color:white"><b>💬 SERVER CHAT</b><div id="dwGamePlayerList" style="font-size:11px;color:#b9c5d8;margin:5px 0">Players: connecting…</div><div id="dwGameChatLog" style="height:150px;overflow:auto;font-size:12px;border-top:1px solid #47536a;padding-top:5px"></div><div style="display:flex;gap:5px"><input id="dwGameChatInput" maxlength="180" placeholder="Message…" style="min-width:0;width:100%"><button onclick="sendLiveGameChat()">SEND</button></div><small id="dwGameChatStatus">Messages are visible in this server.</small></div>
+<div id="top"><button onclick="exitGame()">← MENU</button><button onclick="reloadWorld()">↻ RESET</button><button onclick="toggleGameChat()">💬 CHAT</button></div>
+<div id="hud">DYNAWAVE<br><span id="dwOnlineStatus">Offline demo</span><br><span id="dwOnlinePlayers">Players: 1</span><br><span id="gameDymands">💎 Dymands: 0</span><br><span id="health">❤️ Health: 100</span><br><span id="score">🎯 Score: 0</span><br><button id="gameAdminButton" class="hidden" onclick="openGameAdmin()">⚙ ADMIN MENU</button></div>
 <div id="gameAdminPanel" class="hidden"><b>⚙ IN-GAME ADMIN MENU</b><p class="note">Local demo moderation only.</p><input id="gameBanName" placeholder="Username to ban"><button class="tile" onclick="gameBan(false)">🚫 BAN USER</button><button class="tile" onclick="gameBan(true)">⛔ IP-BAN FLAG</button><p id="gameAdminStatus" class="note"></p><button class="tile" onclick="document.getElementById('gameAdminPanel').classList.add('hidden')">CLOSE</button></div>
 <div id="cross">+</div><div id="status"></div>
 <div id="controls"><div id="joystick"><div id="stick"></div></div><button id="shoot" onclick="shoot()">FIRE</button></div>
@@ -163,8 +152,8 @@ function logout(){localStorage.removeItem('dwUser');document.getElementById('acc
 let scene,camera,renderer,clock,raycaster,running=false,mode='fps',score=0,health=100,enemies=[],playerModel=null,yaw=0,pitch=0,keys={},lastShot=0,lastDamage=0,dragging=false,lastX=0,lastY=0,joyX=0,joyY=0,joyPointer=null,playerY=1.7,colliders=[];
 function startFPS(){launch('fps')}function startSandbox(){launch('sandbox')}
 function setScreenMode(game){try{if(window.DYNAWAVE&&window.DYNAWAVE.setOrientation){window.DYNAWAVE.setOrientation(game?'landscape':'portrait');return}}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(game?'landscape':'portrait').catch(()=>{})}catch(e){}}
-function launch(which){if(!window.THREE){alert('Three.js did not load. Check your internet.');return}mode=which;setScreenMode(true);document.getElementById('menu').classList.add('hidden');document.getElementById('auth').classList.add('hidden');document.getElementById('game').style.display='block';if(!renderer)init();reloadWorld();updateGameAdminVisibility();refreshGameDymands();document.getElementById('gameAdminPanel').classList.add('hidden');running=true;clock.start();renderer.setAnimationLoop(loop)}
-function exitGame(){running=false;if(renderer)renderer.setAnimationLoop(null);setScreenMode(false);resetJoystick();document.getElementById('game').style.display='none';document.getElementById('gameAdminPanel').classList.add('hidden');if(localStorage.getItem('dwUser'))showAccount();else document.getElementById('menu').classList.remove('hidden')}
+function launch(which){if(window.joinDwGameServer)window.joinDwGameServer(which);if(!window.THREE){alert('Three.js did not load. Check your internet.');return}mode=which;setScreenMode(true);document.getElementById('menu').classList.add('hidden');document.getElementById('auth').classList.add('hidden');document.getElementById('game').style.display='block';if(!renderer)init();reloadWorld();updateGameAdminVisibility();refreshGameDymands();document.getElementById('gameAdminPanel').classList.add('hidden');running=true;clock.start();renderer.setAnimationLoop(loop)}
+function exitGame(){if(window.leaveDwGameServer)window.leaveDwGameServer();running=false;if(renderer)renderer.setAnimationLoop(null);setScreenMode(false);resetJoystick();document.getElementById('game').style.display='none';document.getElementById('gameAdminPanel').classList.add('hidden');if(localStorage.getItem('dwUser'))showAccount();else document.getElementById('menu').classList.remove('hidden')}
 function init(){
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,150);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);document.getElementById('game').prepend(renderer.domElement);clock=new THREE.Clock();raycaster=new THREE.Raycaster();
  renderer.domElement.addEventListener('pointerdown',lookStart);renderer.domElement.addEventListener('pointermove',lookMove);renderer.domElement.addEventListener('pointerup',lookEnd);renderer.domElement.addEventListener('pointercancel',lookEnd);
@@ -198,7 +187,7 @@ function updateHUD(){document.getElementById('health').textContent='❤️ Healt
 function loop(){if(!running)return;const dt=Math.min(clock.getDelta(),.04);if(mode==='fps'){const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,speed=8*dt;moveWithCollisions((-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed);camera.position.x=Math.max(-24,Math.min(24,camera.position.x));camera.position.z=Math.max(-24,Math.min(24,camera.position.z));camera.position.y=playerY;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;const now=performance.now();enemies.forEach(e=>{if(!e.alive)return;const dx=camera.position.x-e.group.position.x,dz=camera.position.z-e.group.position.z,dist=Math.hypot(dx,dz);if(dist>2.1){e.group.position.x+=dx/dist*dt*1.15;e.group.position.z+=dz/dist*dt*1.15}else if(now-lastDamage>850){health=Math.max(0,health-5);lastDamage=now;updateHUD();if(health<=0){document.getElementById('status').textContent='💥 YOU WERE TAGGED! TAP RESET';running=false;renderer.setAnimationLoop(null)}}e.group.lookAt(camera.position.x,0,camera.position.z)})}else{const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX,speed=8*dt;moveWithCollisions((-Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed,(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*speed);camera.position.x=Math.max(-32,Math.min(32,camera.position.x));camera.position.z=Math.max(-32,Math.min(32,camera.position.z));camera.position.y=playerY+2;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;if(playerModel){playerModel.position.set(camera.position.x+Math.sin(yaw)*2.2,0,camera.position.z+Math.cos(yaw)*2.2);playerModel.rotation.y=yaw;animateAvatar(playerModel,performance.now()/1000,Math.min(1,Math.hypot(forward,side)))}}renderer.render(scene,camera)}
 
 
-function showHubTab(tab,button){const extra=document.getElementById('hubExtra');document.querySelectorAll('.dw-bottom-nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');else{const b=[...document.querySelectorAll('.dw-bottom-nav button')].find(x=>x.textContent.toLowerCase().includes(tab));if(b)b.classList.add('active')}const sections=document.querySelectorAll('#menu>.welcome-row,#menu>.section-head,#menu>.search-wrap,#menu>.category-row,#menu>#experienceGrid,#menu>.quick-tools');sections.forEach(el=>el.classList.toggle('hidden',tab!=='home'&&tab!=='games'));extra.classList.toggle('hidden',tab==='home');if(tab==='games')extra.innerHTML='<div class="eyebrow">GAME LIBRARY</div><h2>All experiences</h2><p class="note">Choose a world and jump straight in.</p><div class="grid"><button class="tile" onclick="startFPS()">🎯 DYNAWAVE FPS<small>Action arena</small></button><button class="tile" onclick="startSandbox()">🌎 Sandbox World<small>Build and explore</small></button><button class="tile" onclick="openDynawaveServers()">🌐 Server Browser<small>Multiplayer rooms</small></button></div>';if(tab==='create'){if(isDwMobile()){extra.innerHTML='<div class="eyebrow">DYNASTUDIO</div><h2>Desktop creator tools</h2><p>DYNASTUDIO is hidden on mobile. Open DYNAWAVE on a desktop to create and publish games.</p>';}else{extra.innerHTML='<div class="eyebrow">DYNASTUDIO · PUBLISH</div><h2>Publish an experience</h2><p class="note">Add a name and description. DYNA AI runs a basic local safety pre-check before saving this demo listing.</p><div class="dw-publish-grid"><label>Game name<input id="dwPublishName" maxlength="40" placeholder="My awesome game"></label><label>Description<textarea id="dwPublishDescription" maxlength="600" placeholder="Describe your game..."></textarea></label><label>Extra content to check<textarea id="dwPublishContent" maxlength="2000" placeholder="Optional: paste NPC dialogue, game text or content notes for review..."></textarea></label><button class="primary" onclick="runDwPublishCheck()">🔎 CHECK & PUBLISH</button><p id="dwPublishStatus" class="note"></p><div id="dwPublishedList"></div></div>';renderDwPublishedGames();}}if(tab==='profile'){const u=localStorage.getItem('dwUser'),bal=readStore('dwDymandBalances',{});extra.innerHTML='<div class="eyebrow">PLAYER PROFILE</div><h2>'+(u?u:'Guest player')+'</h2><p class="note">'+(u?'Signed in on this device':'Log in to use your local demo account')+'</p><div class="panel"><b>💎 '+(u?(bal[u]||0).toLocaleString():'0')+' Dymands</b></div><div class="grid"><button class="tile" onclick="openAuth(false)">🔐 LOG IN</button><button class="tile" onclick="openAuth(true)">✨ SIGN UP</button><button class="tile" onclick="openReport()">📝 REPORT</button><button class="tile" onclick="openSettings()">⚙ SETTINGS</button></div>'+(u?'<button class="tile" onclick="logout()">↪ LOG OUT</button>':'')}}
+function showHubTab(tab,button){const extra=document.getElementById('hubExtra');document.querySelectorAll('.dw-bottom-nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');else{const b=[...document.querySelectorAll('.dw-bottom-nav button')].find(x=>x.textContent.toLowerCase().includes(tab));if(b)b.classList.add('active')}const sections=document.querySelectorAll('#menu>.welcome-row,#menu>.section-head,#menu>.search-wrap,#menu>.category-row,#menu>#experienceGrid,#menu>.quick-tools');sections.forEach(el=>el.classList.toggle('hidden',tab!=='home'&&tab!=='games'));extra.classList.toggle('hidden',tab==='home');if(tab==='games')extra.innerHTML='<div class="eyebrow">GAME LIBRARY</div><h2>All experiences</h2><p class="note">Choose a world and jump straight in.</p><div class="grid"><button class="tile" onclick="startFPS()">🎯 DYNAWAVE FPS<small>Action arena</small></button><button class="tile" onclick="startSandbox()">🌎 Sandbox World<small>Build and explore</small></button></div>';if(tab==='create'){if(isDwMobile()){extra.innerHTML='<div class="eyebrow">DYNASTUDIO</div><h2>Desktop creator tools</h2><p>DYNASTUDIO is hidden on mobile. Open DYNAWAVE on a desktop to create and publish games.</p>';}else{extra.innerHTML='<div class="eyebrow">DYNASTUDIO · PUBLISH</div><h2>Publish an experience</h2><p class="note">Add a name and description. DYNA AI runs a basic local safety pre-check before saving this demo listing.</p><div class="dw-publish-grid"><label>Game name<input id="dwPublishName" maxlength="40" placeholder="My awesome game"></label><label>Description<textarea id="dwPublishDescription" maxlength="600" placeholder="Describe your game..."></textarea></label><label>Extra content to check<textarea id="dwPublishContent" maxlength="2000" placeholder="Optional: paste NPC dialogue, game text or content notes for review..."></textarea></label><button class="primary" onclick="runDwPublishCheck()">🔎 CHECK & PUBLISH</button><p id="dwPublishStatus" class="note"></p><div id="dwPublishedList"></div></div>';renderDwPublishedGames();}}if(tab==='profile'){const u=localStorage.getItem('dwUser'),bal=readStore('dwDymandBalances',{});extra.innerHTML='<div class="eyebrow">PLAYER PROFILE</div><h2>'+(u?u:'Guest player')+'</h2><p class="note">'+(u?'Signed in on this device':'Log in to use your local demo account')+'</p><div class="panel"><b>💎 '+(u?(bal[u]||0).toLocaleString():'0')+' Dymands</b></div><div class="grid"><button class="tile" onclick="openAuth(false)">🔐 LOG IN</button><button class="tile" onclick="openAuth(true)">✨ SIGN UP</button><button class="tile" onclick="openReport()">📝 REPORT</button><button class="tile" onclick="openSettings()">⚙ SETTINGS</button></div>'+(u?'<button class="tile" onclick="logout()">↪ LOG OUT</button>':'')}}
 function filterExperienceCards(){const q=(document.getElementById('gameSearch').value||'').toLowerCase();document.querySelectorAll('.experience-card').forEach(c=>c.classList.toggle('hidden',!c.dataset.search.includes(q)))}
 function filterExperienceCategory(category,button){document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));button.classList.add('active');document.querySelectorAll('.experience-card').forEach(c=>c.classList.toggle('hidden',category!=='all'&&c.dataset.category!==category))}
 function setTheme(name){const allowed=['black','white','red','green','purple'];if(!allowed.includes(name))name='black';document.body.dataset.theme=name;try{localStorage.setItem('dwTheme',name)}catch(e){}document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('selected',b.dataset.themeChoice===name));const status=document.getElementById('themeStatus');if(status)status.textContent=name.charAt(0).toUpperCase()+name.slice(1)+' theme selected.'}
@@ -208,85 +197,7 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
 </script>
 
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script>
-// DYNAWAVE online room browser. Deploy server.js and replace this URL with your host URL.
-(() => {
-  const SERVER_URL = "https://YOUR-DYNAWAVE-SERVER.example.com";
-  const browser = document.getElementById("dwServerBrowser");
-  const list = document.getElementById("dwServerList");
-  const status = document.getElementById("dwServerStatus");
-  const roomInfo = document.getElementById("dwRoomInfo");
-  const createButton = document.getElementById("dwCreateServer");
-  const refreshButton = document.getElementById("dwRefreshServers");
-  const leaveButton = document.getElementById("dwLeaveServer");
-  let socket = null;
-  let currentRoom = null;
-  let roomCache = [];
-  function setStatus(message) { status.textContent = message; }
-  function connect() {
-    if (SERVER_URL.includes("YOUR-DYNAWAVE-SERVER")) {
-      setStatus("Not connected yet: deploy the backend, then replace SERVER_URL in this file.");
-      renderRooms([]);
-      return;
-    }
-    if (!window.io) { setStatus("Socket.IO did not load. Check your internet connection."); return; }
-    if (socket && socket.connected) { socket.emit("rooms:list"); return; }
-    if (socket) socket.connect();
-    else {
-      socket = io(SERVER_URL, { autoConnect: false, reconnection: true, timeout: 10000 });
-      socket.on("connect", () => { setStatus("Connected to DYNAWAVE online services."); socket.emit("rooms:list"); });
-      socket.on("disconnect", () => setStatus("Disconnected. Trying to reconnect…"));
-      socket.on("connect_error", () => setStatus("Connection failed. Check the deployed server URL."));
-      socket.on("rooms:update", rooms => { roomCache = Array.isArray(rooms) ? rooms : []; renderRooms(roomCache); updateRoomCount(); });
-      socket.on("room:joined", room => {
-        currentRoom = room;
-        roomInfo.classList.remove("hidden");
-        document.getElementById("dwRoomTitle").textContent = room.name;
-        updateRoomCount(); setStatus("Joined room. Other players can now join this room.");
-      });
-      socket.on("player:joined", () => setStatus("A player joined your room."));
-      socket.on("player:left", () => setStatus("A player left your room."));
-      socket.connect();
-    }
-  }
-  function renderRooms(rooms) {
-    list.replaceChildren();
-    if (!rooms.length) { const p = document.createElement("p"); p.className="note"; p.textContent="No rooms are listed yet."; list.append(p); return; }
-    rooms.forEach(room => {
-      const row = document.createElement("div"); row.className="panel";
-      const title = document.createElement("b"); title.textContent = room.name;
-      const info = document.createElement("p"); info.className="note"; info.textContent = `${room.players}/${room.maxPlayers} players`;
-      const join = document.createElement("button"); join.className="tile"; join.textContent = room.players >= room.maxPlayers ? "FULL" : "JOIN ROOM"; join.disabled = room.players >= room.maxPlayers;
-      join.addEventListener("click", () => { if (!socket || !socket.connected) return setStatus("Not connected to the online server."); socket.emit("rooms:join", {id:room.id}, result => { if (!result || !result.ok) setStatus(result?.error || "Could not join room."); }); });
-      row.append(title, info, join); list.append(row);
-    });
-  }
-  function updateRoomCount() {
-    if (!currentRoom) return;
-    const room = roomCache.find(r => r.id === currentRoom.id);
-    if (!room) { currentRoom=null; roomInfo.classList.add("hidden"); setStatus("Room closed or server restarted."); return; }
-    document.getElementById("dwRoomPlayers").textContent = `${room.players}/${room.maxPlayers} players connected`;
-  }
-  window.openDynawaveServers = function() {
-    document.getElementById("menu").classList.add("hidden");
-    document.getElementById("auth").classList.add("hidden");
-    document.getElementById("accountBar").classList.add("hidden");
-    closePanels(); browser.classList.remove("hidden"); connect();
-  };
-  window.closeDynawaveServers = function() {
-    browser.classList.add("hidden");
-    if (localStorage.getItem("dwUser")) showAccount();
-    else showMenu();
-  };
-  createButton.addEventListener("click", () => {
-    if (!socket || !socket.connected) return setStatus("Connect to your deployed online server first.");
-    const name = document.getElementById("dwServerName").value.trim();
-    socket.emit("rooms:create", {name}, result => { if (!result || !result.ok) setStatus(result?.error || "Could not create room."); });
-  });
-  refreshButton.addEventListener("click", () => { if (socket && socket.connected) socket.emit("rooms:list"); else connect(); });
-  leaveButton.addEventListener("click", () => { if (socket && socket.connected) socket.emit("rooms:leave"); currentRoom=null; roomInfo.classList.add("hidden"); setStatus("You left the room."); });
-})();
-</script>
+
 <script>
 /* DYNAWAVE staff-panel repair */
 (function(){
@@ -421,5 +332,31 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
  hideMobileCreator();
 })();
 </script>
-</body>
+
+<script>
+(function(){
+ const SERVER_URL=window.DYNAWAVE_SERVER_URL||'https://YOUR-DYNAWAVE-SERVICE.onrender.com';
+ let socket=null,roomId=null;
+ const styles=['####','××××','****'];
+ function censor(t){return String(t).replace(/\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|damn|crap)\b/gi,()=>styles[Math.floor(Math.random()*3)]);}
+ function status(t){const e=document.getElementById('dwOnlineStatus');if(e)e.textContent=t;}
+ function roster(list){const names=(list||[]).map(p=>p.name).join(', ')||'You';const a=document.getElementById('dwOnlinePlayers'),b=document.getElementById('dwGamePlayerList');if(a)a.textContent='Players: '+(list||[]).length;if(b)b.textContent='Players: '+names;}
+ function message(m){const log=document.getElementById('dwGameChatLog');if(!log)return;const row=document.createElement('div'),name=document.createElement('b'),body=document.createElement('span');name.textContent=(m.name||'Player')+': ';body.textContent=m.text||'';row.append(name,body);log.append(row);log.scrollTop=log.scrollHeight;}
+ window.joinDwGameServer=function(game){
+  if(SERVER_URL.includes('YOUR-DYNAWAVE-SERVICE')){status('Offline demo · Render server not connected');return;}
+  if(!window.io){status('Chat service unavailable');return;}
+  if(!socket){socket=io(SERVER_URL,{transports:['websocket','polling'],reconnection:true,timeout:10000});
+   socket.on('connect',()=>{status('Online · joining '+game.toUpperCase());socket.emit('game:join',{gameId:game,playerName:localStorage.getItem('dwUser')||'Guest'});});
+   socket.on('connect_error',()=>status('Server connection failed'));socket.on('disconnect',()=>status('Reconnecting…'));
+   socket.on('game:joined',d=>{roomId=d.roomId;roster(d.players);status('LIVE · '+game.toUpperCase()+' server');});
+   socket.on('server:state',d=>roster(d.players));socket.on('player:joined',p=>message({name:'SERVER',text:p.name+' joined'}));socket.on('player:left',p=>message({name:'SERVER',text:p.name+' left'}));socket.on('chat:message',message);
+   socket.on('chat:error',m=>{const e=document.getElementById('dwGameChatStatus');if(e)e.textContent=m;});
+  }else if(socket.connected)socket.emit('game:join',{gameId:game,playerName:localStorage.getItem('dwUser')||'Guest'});
+ };
+ window.leaveDwGameServer=function(){if(socket&&socket.connected&&roomId)socket.emit('game:leave');roomId=null;roster([]);status('Offline');};
+ window.toggleGameChat=function(){const p=document.getElementById('dwGameChat');if(p)p.style.display=p.style.display==='none'?'block':'none';};
+ window.sendLiveGameChat=function(){const input=document.getElementById('dwGameChatInput'),text=(input.value||'').trim();if(!text)return;if(!socket||!socket.connected||!roomId){const e=document.getElementById('dwGameChatStatus');if(e)e.textContent='Not connected to a live server yet.';return;}socket.emit('chat:send',{text:censor(text)});input.value='';};
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement?.id==='dwGameChatInput'){e.preventDefault();window.sendLiveGameChat();}});
+})();
+</script></body>
 </html>
