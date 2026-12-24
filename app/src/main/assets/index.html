@@ -432,24 +432,28 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
 <script>
 (function(){
  const SERVER_URL=window.DYNAWAVE_SERVER_URL||'https://dynaserver.onrender.com';
- let socket=null,roomId=null;
+ let socket=null,roomId=null,activeGame=null;
  const styles=['####','××××','****'];
  function censor(t){return String(t).replace(/\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|damn|crap)\b/gi,()=>styles[Math.floor(Math.random()*3)]);}
- function status(t){const e=document.getElementById('dwOnlineStatus');if(e)e.textContent=t;}
- function roster(list){const names=(list||[]).map(p=>p.name).join(', ')||'You';const a=document.getElementById('dwOnlinePlayers'),b=document.getElementById('dwGamePlayerList');if(a)a.textContent='Players: '+(list||[]).length;if(b)b.textContent='Players: '+names;}
+ function status(t){const e=document.getElementById('dwOnlineStatus');if(e)e.textContent=t;const chat=document.getElementById('dwGameChatStatus');if(chat&&/connect|server|live|reconnect/i.test(t))chat.textContent=t;}
+ function roster(list){const names=(list||[]).map(p=>p.name).join(', ')||'No other players';const a=document.getElementById('dwOnlinePlayers'),b=document.getElementById('dwGamePlayerList');if(a)a.textContent='Players: '+(list||[]).length;if(b)b.textContent='Players: '+names;}
  function message(m){const log=document.getElementById('dwGameChatLog');if(!log)return;const row=document.createElement('div'),name=document.createElement('b'),body=document.createElement('span');name.textContent=(m.name||'Player')+': ';body.textContent=m.text||'';row.append(name,body);log.append(row);log.scrollTop=log.scrollHeight;}
+ function joinActiveRoom(){if(!socket||!socket.connected||!activeGame)return;status('Online · joining '+activeGame.toUpperCase());socket.emit('game:join',{gameId:activeGame,playerName:localStorage.getItem('dwUser')||'Guest'});}
  window.joinDwGameServer=function(game){
-  if(SERVER_URL.includes('YOUR-DYNAWAVE-SERVICE')){status('Offline demo · Render server not connected');return;}
-  if(!window.io){status('Chat service unavailable');return;}
-  if(!socket){socket=io(SERVER_URL,{transports:['websocket','polling'],reconnection:true,timeout:10000});
-   socket.on('connect',()=>{status('Online · joining '+game.toUpperCase());socket.emit('game:join',{gameId:game,playerName:localStorage.getItem('dwUser')||'Guest'});});
-   socket.on('connect_error',()=>status('Server connection failed'));socket.on('disconnect',()=>status('Reconnecting…'));
-   socket.on('game:joined',d=>{roomId=d.roomId;roster(d.players);status('LIVE · '+game.toUpperCase()+' server');});
+  if(!['fps','sandbox'].includes(game)){status('Unknown game mode');return;}
+  activeGame=game;
+  if(!window.io){status('Multiplayer connection library unavailable');return;}
+  if(!socket){socket=io(SERVER_URL,{transports:['websocket','polling'],reconnection:true,timeout:20000});
+   socket.on('connect',joinActiveRoom);
+   socket.on('connect_error',()=>status('Server waking up · retrying…'));
+   socket.on('disconnect',()=>{roomId=null;roster([]);status('Reconnecting to DYNAWAVE…');});
+   socket.on('game:joined',d=>{roomId=d.roomId;roster(d.players);(d.chatHistory||[]).forEach(message);status('LIVE · '+activeGame.toUpperCase()+' server');});
    socket.on('server:state',d=>roster(d.players));socket.on('player:joined',p=>message({name:'SERVER',text:p.name+' joined'}));socket.on('player:left',p=>message({name:'SERVER',text:p.name+' left'}));socket.on('chat:message',message);
    socket.on('chat:error',m=>{const e=document.getElementById('dwGameChatStatus');if(e)e.textContent=m;});
-  }else if(socket.connected)socket.emit('game:join',{gameId:game,playerName:localStorage.getItem('dwUser')||'Guest'});
+   socket.on('game:error',m=>status(m));
+  }else if(socket.connected)joinActiveRoom();
  };
- window.leaveDwGameServer=function(){if(socket&&socket.connected&&roomId)socket.emit('game:leave');roomId=null;roster([]);status('Offline');};
+ window.leaveDwGameServer=function(){if(socket&&socket.connected&&roomId)socket.emit('game:leave');roomId=null;activeGame=null;roster([]);status('Offline');};
  window.toggleGameChat=function(){const p=document.getElementById('dwGameChat');if(p)p.style.display=p.style.display==='none'?'block':'none';};
  window.sendLiveGameChat=function(){const input=document.getElementById('dwGameChatInput'),text=(input.value||'').trim();if(!text)return;if(!socket||!socket.connected||!roomId){const e=document.getElementById('dwGameChatStatus');if(e)e.textContent='Not connected to a live server yet.';return;}socket.emit('chat:send',{text:censor(text)});input.value='';};
  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement?.id==='dwGameChatInput'){e.preventDefault();window.sendLiveGameChat();}});
