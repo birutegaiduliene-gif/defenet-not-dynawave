@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,10 +22,41 @@ jobs:
           node-version: 20
       - name: Install desktop dependencies
         working-directory: desktop
-        run: npm install
+        run: npm ci
       - name: Build Windows installer
         working-directory: desktop
         run: npm run dist:win
+      - name: Verify packaged application exists
+        shell: pwsh
+        run: |
+          $app = Join-Path $PWD 'desktop/dist/win-unpacked/DYNAWAVE.exe'
+          if (-not (Test-Path $app)) { throw "Packaged DYNAWAVE.exe was not created: $app" }
+          $html = Join-Path $PWD 'desktop/dist/win-unpacked/resources/app/index.html'
+          if (-not (Test-Path $html)) { throw "Bundled app/index.html is missing: $html" }
+      - name: Smoke-test packaged app startup
+        shell: pwsh
+        run: |
+          $app = Join-Path $PWD 'desktop/dist/win-unpacked/DYNAWAVE.exe'
+          $process = Start-Process -FilePath $app -ArgumentList @('--disable-gpu', '--no-sandbox') -PassThru
+          Start-Sleep -Seconds 12
+          $running = Get-Process -Id $process.Id -ErrorAction SilentlyContinue
+          if (-not $running) { throw 'Packaged DYNAWAVE exited during startup smoke test.' }
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+      - name: Install NSIS setup silently and verify installed app
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem 'desktop/dist' -Filter 'DYNAWAVE-Setup-*.exe' | Select-Object -First 1
+          if (-not $installer) { throw 'DYNAWAVE setup executable was not created.' }
+          $installDir = Join-Path $env:LOCALAPPDATA 'Programs/DYNAWAVE-CI-SmokeTest'
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList @('/S', "/D=$installDir") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "NSIS installer failed with exit code $($install.ExitCode)." }
+          $installedApp = Join-Path $installDir 'DYNAWAVE.exe'
+          if (-not (Test-Path $installedApp)) { throw "Installed DYNAWAVE.exe was not found at $installedApp" }
+          $process = Start-Process -FilePath $installedApp -ArgumentList @('--disable-gpu', '--no-sandbox') -PassThru
+          Start-Sleep -Seconds 12
+          $running = Get-Process -Id $process.Id -ErrorAction SilentlyContinue
+          if (-not $running) { throw 'Installed DYNAWAVE exited during startup smoke test.' }
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
       - name: Keep workflow artifact
         uses: actions/upload-artifact@v4
         with:
