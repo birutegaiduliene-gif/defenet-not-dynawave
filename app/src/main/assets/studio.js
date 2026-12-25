@@ -100,6 +100,7 @@ function renderInspector(){const el=document.getElementById('dsInspector');if(!e
 }
 function renderScripts(){const sel=document.getElementById('dsScriptSelect'),code=document.getElementById('dsCode');if(!sel||!code)return;sel.innerHTML=state.scripts.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+' ('+esc(s.className)+')</option>').join('');if(state.activeScript<0&&state.scripts.length)state.activeScript=0;sel.value=state.activeScript;code.value=state.scripts[state.activeScript]?.source||'';sel.onchange=()=>{state.activeScript=+sel.value;code.value=state.scripts[state.activeScript]?.source||''};}
 function parseVec(text,fallback){if(!text)return fallback;const m=text.match(/[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/g);return m&&m.length>=3?m.slice(0,3).map(Number):fallback}
+function parseRotation(item){const cf=item.querySelector('CoordinateFrame, CFrame');if(!cf)return [0,0,0];const n=k=>{const el=cf.querySelector(k);return el?Number(el.textContent)||0:0};const r00=n('R00'),r01=n('R01'),r02=n('R02'),r11=n('R11'),r12=n('R12'),r21=n('R21'),r22=n('R22');const y=Math.asin(Math.max(-1,Math.min(1,r02))),cy=Math.cos(y);let x,z;if(Math.abs(cy)>1e-6){x=Math.atan2(-r12,r22);z=Math.atan2(-r01,r00)}else{x=Math.atan2(r21,r11);z=0}return [x,y,z].map(v=>v*180/Math.PI)}
 function prop(item,name){const p=item.querySelector(':scope > Properties > *[name="'+name+'"]');return p?.textContent?.trim()||''}
 function importFile(e){
  const file=e.target.files?.[0];if(!file)return;
@@ -122,7 +123,7 @@ function importFile(e){
      const pos=parseVec(prop(item,'Position')||cf,[0,1,0]);
      let color='#8da6bf';const c=item.querySelector('Properties Color3');
      if(c){const v=parseVec(c.textContent,[.5,.5,.5]);color='#'+v.map(n=>Math.max(0,Math.min(255,Math.round(n*255))).toString(16).padStart(2,'0')).join('');}
-     objects.push({name,className:cls,position:pos,size,color,rotation:[0,0,0],anchored:prop(item,'Anchored')!=='false'});
+     objects.push({name,className:cls,position:pos,size,color,rotation:parseRotation(item),anchored:prop(item,'Anchored')!=='false'});
     }
     if(/^(Script|LocalScript|ModuleScript)$/.test(cls)){
      const src=prop(item,'Source');scripts.push({name,className:cls,source:src||'-- Source not available in this place export'});
