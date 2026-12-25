@@ -80,3 +80,30 @@
 @media(max-width:700px){#dwStudio .ds-layout{grid-template-columns:minmax(0,1fr)}#dwStudio .ds-side.left{border:0;border-bottom:1px solid #263b56}#dwStudio .ds-side.right{grid-column:auto}#dwStudio .ds-side.right .ds-inspector{display:block}#dwStudio .ds-viewport,#dwStudio canvas{min-height:390px}#dwStudio .ds-top{position:static}#dwStudio .ds-top button{flex:1 1 auto}#dwStudio .ds-brand{width:100%}}
 
 #dwStudio .ds-top button.ds-tool{border-color:#405a76;background:#111f31;color:#c5d6e8}#dwStudio .ds-top button.ds-tool.active{background:linear-gradient(110deg,#ffdc68,#f6b72d);border-color:#ffdc68;color:#182338;box-shadow:0 3px 12px #f5ca2830}#dwStudio .ds-top button.ds-tool:focus-visible{outline:2px solid #65c8ed;outline-offset:2px}@media(max-width:700px){#dwStudio .ds-top button.ds-tool{flex:1 1 28%}}
+
+
+/* DYNA STUDIO — polished 3D editor workspace */
+#dwStudio{border:1px solid #263b55;border-radius:14px;background:#080e18;box-shadow:0 30px 90px #000b}
+#dwStudio .ds-top{display:flex;align-items:center;gap:7px;padding:11px 13px;background:#111b2a;border-bottom:1px solid #2a3d55}
+#dwStudio .ds-brand{font-size:15px;letter-spacing:2px;color:#f4f7fc}
+#dwStudio .ds-top button{border-radius:7px;background:#1a293c;border-color:#344b65;padding:8px 10px;font-size:11px}
+#dwStudio .ds-top button.primary{background:#f5ca28;border-color:#f5ca28;color:#111827}
+#dwStudio .ds-status{background:#0b1421;border-bottom-color:#26394f;font-size:10px}
+#dwStudio .ds-layout{grid-template-columns:220px minmax(0,1fr) 245px;min-height:620px}
+#dwStudio .ds-side{background:#101a29;padding:14px}
+#dwStudio .ds-side.left{border-right:1px solid #293d54}
+#dwStudio .ds-side.right{border-left:1px solid #293d54}
+#dwStudio .ds-heading{display:flex;align-items:center;gap:8px;color:#a8bdd4;font-size:10px;letter-spacing:1.5px;padding-bottom:10px;border-bottom:1px solid #26384d}
+#dwStudio .ds-tree button{display:flex;align-items:center;gap:8px;border-radius:6px;padding:8px 9px;font-size:11px}
+#dwStudio .ds-tree button.active{background:#203b58;border-color:#41698d;color:#ffda59}
+#dwStudio .ds-viewport{min-height:620px;background-color:#0a1421;background-image:linear-gradient(#20324755 1px,transparent 1px),linear-gradient(90deg,#20324755 1px,transparent 1px),radial-gradient(ellipse at 50% 40%,#1b3853,#091321 78%);background-size:32px 32px,32px 32px,auto}
+#dwStudio canvas{min-height:620px}
+#dwStudio .ds-viewlabel,#dwStudio .ds-viewhint{font-size:9px;letter-spacing:.7px;background:#081321d9;border:1px solid #344a61;border-radius:6px;padding:7px 9px}
+#dwStudio .ds-inspector label{font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:#9eb4cc}
+#dwStudio .ds-inspector input,#dwStudio .ds-inspector select{border-radius:6px;background:#091321;border-color:#30465f}
+#dwStudio .ds-bottom{background:#0d1725;border-top:1px solid #2a3d54}
+#dwStudio .ds-tabs button{border-radius:6px;background:#18283b;border:1px solid #30465f}
+#dwStudio .ds-bottom textarea{background:#080f1b;border:1px solid #2c435d;border-radius:7px}
+#dwStudio .ds-ai-panel{background:linear-gradient(110deg,#172b43,#101a29);border-bottom-color:#354b64}
+@media(max-width:1100px){#dwStudio .ds-layout{grid-template-columns:185px minmax(0,1fr)}#dwStudio .ds-side.right{grid-column:1/-1}}
+@media(max-width:700px){#dwStudio .ds-layout{grid-template-columns:minmax(0,1fr)}#dwStudio .ds-layout .ds-side.left,#dwStudio .ds-layout .ds-side.right{display:block}#dwStudio .ds-viewport,#dwStudio canvas{min-height:390px}#dwStudio .ds-top .ds-brand{width:100%}}
