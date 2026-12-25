@@ -575,6 +575,7 @@ window.openDwPublishedGame=async function(id){
  }catch(error){alert(error.message);}
 };
 window.loadDwCommunityGames();
+document.querySelectorAll('.dw-bottom-nav button').forEach(button=>button.addEventListener('click',()=>{if(window.loadDwCommunityGames)window.loadDwCommunityGames();}));
 
 window.runDwPublishCheck=function(){
   const name=document.getElementById('dwPublishName').value.trim();
