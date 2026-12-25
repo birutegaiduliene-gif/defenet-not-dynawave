@@ -47,6 +47,21 @@ function previewPublishThumbnail(e){
  if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024){document.getElementById('dsPublishHint').textContent='Choose a PNG, JPG or WebP image smaller than 2 MB.';e.target.value='';return;}
  const reader=new FileReader();reader.onload=()=>{preview.src=String(reader.result);preview.hidden=false;};reader.readAsDataURL(file);
 }
+async function makePublishThumbnail(file){
+ if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))throw new Error('Choose a PNG, JPG or WebP thumbnail.');
+ if(file.size>8*1024*1024)throw new Error('Thumbnail is too large to process. Choose an image under 8 MB.');
+ const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Could not read the thumbnail.'));reader.readAsDataURL(file);});
+ const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('The selected thumbnail is not a valid image.'));img.src=source;});
+ const scale=Math.min(1,1280/image.width,720/image.height);
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+ const context=canvas.getContext('2d');if(!context)throw new Error('Could not process the thumbnail.');
+ context.drawImage(image,0,0,canvas.width,canvas.height);
+ let result=canvas.toDataURL('image/webp',.78);
+ if(!result.startsWith('data:image/webp;base64,'))result=canvas.toDataURL('image/jpeg',.78);
+ if(result.length>1500000)result=canvas.toDataURL('image/jpeg',.58);
+ if(result.length>1800000)throw new Error('Thumbnail is still too large after compression. Choose a simpler image.');
+ return result;
+}
 async function publishToDynaWave(){
  const name=document.getElementById('dsPublishName').value.trim(),description=document.getElementById('dsPublishDescription').value.trim(),creator=document.getElementById('dsPublishCreator').value.trim()||'DYNAWAVE Creator';
  const button=document.getElementById('dsPublishNow'),hint=document.getElementById('dsPublishHint');
@@ -56,7 +71,7 @@ async function publishToDynaWave(){
  try{
   const file=document.getElementById('dsPublishThumbnail').files?.[0];
   let thumbnail='';
-  if(file){thumbnail=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(file);});}
+  if(file){thumbnail=await makePublishThumbnail(file);}
   else if(state.renderer?.domElement){try{thumbnail=state.renderer.domElement.toDataURL('image/jpeg',.78);}catch(_){}}
   const project={format:'DYNAWAVE-STUDIO',version:1,objects:state.objects,scripts:state.scripts};
   const response=await fetch('https://dynaserver.onrender.com/api/published-games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,description,creator,thumbnail,project})});
