@@ -29,6 +29,7 @@
 #dwStudio .ds-help{font-size:11px;line-height:1.5;color:#8fa7c1;margin-top:8px}
 #dwStudio .ds-file{display:none}
 @media(max-width:950px){#dwStudio .ds-layout{grid-template-columns:155px minmax(0,1fr)}#dwStudio .ds-side.right{display:none}}
+#dwStudio canvas{touch-action:none;display:block;width:100%;}
 @media(max-width:620px){#dwStudio .ds-layout{grid-template-columns:minmax(0,1fr)}#dwStudio .ds-side.left,#dwStudio .ds-side.right{display:block;border:0;border-bottom:1px solid #263b56}#dwStudio .ds-viewport,#dwStudio canvas{min-height:340px}#dwStudio .ds-top{gap:7px;padding:10px}#dwStudio .ds-top button{padding:8px 9px;font-size:11px}#dwStudio .ds-ai-actions{align-items:stretch;flex-direction:column}#dwStudio .ds-ai-actions button{width:100%}}
 
 #dwStudio .ds-ai-button{border-color:#b78c2b;color:#f5d76b;background:#293047}
