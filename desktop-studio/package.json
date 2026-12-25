@@ -37,7 +37,7 @@
         "to": "app/studio.css"
       },
       {
-        "from": "node_modules/three/build/three.min.js",
+        "from": "../app/src/main/assets/three.min.js",
         "to": "app/three.min.js"
       }
     ],
