@@ -1,0 +1,48 @@
+name: Build DYNA STUDIO macOS installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop-studio/**'
+      - 'app/src/main/assets/studio.js'
+      - 'app/src/main/assets/studio.css'
+      - 'app/src/main/assets/studio.html'
+      - '.github/workflows/dyna-studio-macos.yml'
+permissions:
+  contents: write
+concurrency:
+  group: dyna-studio-macos
+  cancel-in-progress: false
+jobs:
+  build-macos:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop-studio/package-lock.json
+      - name: Install dependencies
+        working-directory: desktop-studio
+        run: npm install
+      - name: Build macOS DMG (Intel + Apple Silicon)
+        working-directory: desktop-studio
+        run: npm run dist:mac
+      - name: Upload macOS installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: dyna-studio-macos
+          path: desktop-studio/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish macOS installers to DYNA STUDIO release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: studio-v1.0.0
+          name: DYNA STUDIO 1.0.0
+          make_latest: false
+          files: desktop-studio/dist/*.dmg
+          fail_on_unmatched_files: true
