@@ -61,6 +61,7 @@ async function publishToDynaWave(){
   const response=await fetch('https://dynaserver.onrender.com/api/published-games',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,description,creator,thumbnail,project})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Publishing failed.');
   hint.textContent='Published! “'+data.game.name+'” is now listed in DYNAWAVE Discover.';
+  if(window.loadDwCommunityGames)window.loadDwCommunityGames();
   setStatus('Published to DYNAWAVE · '+data.game.name);
   logOutput('Published “'+data.game.name+'” to DYNAWAVE Community Creations.');
  }catch(error){hint.textContent=error.message;setStatus('Publish failed: '+error.message);}
