@@ -70,6 +70,7 @@ body[data-theme="purple"]{--dw-bg:#100a1b;--dw-panel:#211632;--dw-tile:#35234e;-
 .dw-chat-message{padding:9px 11px;margin:7px 0;background:var(--dw-tile);border-radius:12px;overflow-wrap:anywhere}
 .dw-chat-message b{color:var(--dw-accent);font-size:12px}.dw-chat-message p{margin:5px 0 0;white-space:pre-wrap}
 .dw-chat-compose{display:flex;gap:8px;align-items:center}.dw-chat-compose input{flex:1;min-width:0;margin:0}.dw-chat-compose button{background:var(--dw-accent);color:var(--dw-ink)}
+.dw-published-card{padding:0!important;overflow:hidden;text-align:left;background:var(--dw-panel);color:var(--dw-text);border:1px solid var(--dw-line);border-radius:18px;min-width:0}.dw-published-card img{display:block;width:100%;height:150px;object-fit:cover;background:#101d30}.dw-published-card .experience-meta{padding:13px}.dw-published-card .experience-meta p{font-size:11px;color:var(--dw-muted);line-height:1.5;margin:6px 0 0}.dw-published-card .dw-creator{font-size:9px;color:var(--dw-accent);margin-top:5px;letter-spacing:.5px}.dw-published-section{margin-top:24px}.dw-published-section h3{font-size:16px;margin:0 0 12px;color:var(--dw-accent)}.dw-published-section .experience-grid{margin-bottom:20px}
 .dw-publish-grid{display:grid;gap:10px}.dw-publish-grid textarea{width:100%;min-height:90px;padding:12px;background:var(--dw-bg);color:var(--dw-text);border:1px solid #46516a;border-radius:10px}
 @media(max-width:650px){.dw-chat-compose{align-items:stretch;flex-direction:column}.dw-chat-compose button{width:100%}}
 
@@ -246,6 +247,7 @@ input,textarea,select{font-size:16px}
 <button class="experience-card" data-category="sandbox" data-search="sandbox world build create explore" onclick="startSandbox()"><div class="experience-art art-sandbox"><span class="art-label">SANDBOX</span><div class="block-scene"><i></i><b></b><em></em></div><span class="play-float">▶</span></div><div class="experience-meta"><div><b>Sandbox World</b><small>Build · Explore · Create</small></div><span class="rating">★ 4.8</span></div></button>
 
 </div>
+<section class="dw-published-section" id="dwPublishedDiscover"><div class="section-head"><div><div class="eyebrow">MADE WITH DYNA STUDIO</div><h2>Community creations</h2></div><p id="dwDiscoverStatus" class="note">Loading published games…</p></div><div class="experience-grid" id="dwCommunityGames"></div></section>
 <section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button><button onclick="openDwChat()"><span>💬</span><b>Chat</b><small>Talk to players</small></button></div></section>
 <div id="hubExtra" class="hub-extra hidden"></div>
 <nav class="dw-bottom-nav"><button class="active" onclick="showHubTab('home',this)"><span>⌂</span>Home</button><button onclick="showHubTab('games',this)"><span>▦</span>Games</button><button onclick="showHubTab('create',this)"><span>＋</span>Create</button><button onclick="showHubTab('profile',this)"><span>♙</span>Profile</button></nav>
@@ -523,7 +525,58 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
   {re:/\b(?:kill yourself|go die|i will kill you)\b/i,issue:'Threatening or self-harm encouraging language',fix:'Rewrite the dialogue without threats or encouragement of harm.'},
   {re:/\b(?:credit card number|password dump|home address)\b/i,issue:'Potential private information',fix:'Remove private or sensitive personal information.'}
  ];
- window.runDwPublishCheck=function(){
+ const DW_PUBLISH_API='https://dynaserver.onrender.com/api/published-games';
+window.loadDwCommunityGames=async function(){
+ const grid=document.getElementById('dwCommunityGames'),status=document.getElementById('dwDiscoverStatus');
+ if(!grid)return;
+ try{
+  const response=await fetch(DW_PUBLISH_API,{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load community games');
+  const data=await response.json(),games=Array.isArray(data.games)?data.games:[];
+  grid.replaceChildren();
+  if(!games.length){if(status)status.textContent='Be the first to publish a DYNA STUDIO creation.';return;}
+  if(status)status.textContent=games.length+' published experience'+(games.length===1?'':'s');
+  games.forEach(game=>{
+   const card=document.createElement('article');card.className='dw-published-card';
+   const image=document.createElement('img');image.alt=game.name+' thumbnail';image.loading='lazy';
+   image.src=game.thumbnail||'';
+   if(!game.thumbnail){image.style.height='150px';image.style.objectFit='contain';image.alt='DYNA STUDIO';}
+   const meta=document.createElement('div');meta.className='experience-meta';
+   const info=document.createElement('div');info.style.minWidth='0';
+   const title=document.createElement('b');title.textContent=game.name;
+   const desc=document.createElement('p');desc.textContent=game.description;
+   const creator=document.createElement('div');creator.className='dw-creator';creator.textContent='BY '+(game.creator||'DYNAWAVE CREATOR');
+   info.append(title,desc,creator);meta.append(info);
+   card.append(image,meta);
+   card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','View '+game.name);
+   const open=()=>window.openDwPublishedGame(game.id);
+   card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+   grid.append(card);
+  });
+ }catch(error){if(status)status.textContent='Community creations will load when the publishing server is online.';}
+};
+window.openDwPublishedGame=async function(id){
+ try{
+  const response=await fetch(DW_PUBLISH_API+'/'+encodeURIComponent(id));
+  if(!response.ok)throw new Error('This published project is unavailable.');
+  const game=await response.json();
+  let panel=document.getElementById('dwPublishedGameModal');
+  if(!panel){panel=document.createElement('div');panel.id='dwPublishedGameModal';panel.style.cssText='position:fixed;z-index:1000;inset:0;background:#050a12eF;display:grid;place-items:center;padding:18px';document.body.append(panel);}
+  panel.replaceChildren();
+  const card=document.createElement('div');card.className='panel';card.style.cssText='width:min(560px,100%);max-height:90vh;overflow:auto;border:1px solid #65e1ef55';
+  const close=document.createElement('button');close.className='tile';close.textContent='✕ CLOSE';close.style.cssText='float:right;width:auto';close.onclick=()=>panel.remove();
+  const title=document.createElement('h2');title.textContent=game.name;
+  const image=document.createElement('img');image.src=game.thumbnail||'';image.alt=game.name+' thumbnail';image.style.cssText='width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:12px 0';
+  const desc=document.createElement('p');desc.className='note';desc.textContent=game.description;
+  const by=document.createElement('p');by.className='note';by.textContent='Created by '+(game.creator||'DYNAWAVE creator');
+  const download=document.createElement('button');download.className='primary';download.textContent='DOWNLOAD PROJECT';download.onclick=()=>{const blob=new Blob([JSON.stringify(game.project,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(game.name.replace(/[^a-z0-9-_]+/gi,'-')||'dyna-game')+'.dyna';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+  const note=document.createElement('p');note.className='note';note.textContent='Download the editable DYNA STUDIO project to open, edit and continue building it.';
+  card.append(close,title,image,desc,by,download,note);panel.append(card);
+ }catch(error){alert(error.message);}
+};
+window.loadDwCommunityGames();
+
+window.runDwPublishCheck=function(){
   const name=document.getElementById('dwPublishName').value.trim();
   const desc=document.getElementById('dwPublishDescription').value.trim();
   const content=document.getElementById('dwPublishContent').value.trim();
