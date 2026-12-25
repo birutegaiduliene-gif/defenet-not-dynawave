@@ -44,7 +44,7 @@ async function requestAiBuild(){
 }
 function previewPublishThumbnail(e){
  const file=e.target.files?.[0],preview=document.getElementById('dsPublishPreview');if(!file||!preview)return;
- if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024){document.getElementById('dsPublishHint').textContent='Choose a PNG, JPG or WebP image smaller than 2 MB.';e.target.value='';return;}
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>2*1024*1024){document.getElementById('dsPublishHint').textContent='Choose a PNG, JPG or WebP image smaller than 2 MB.';e.target.value='';return;}
  const reader=new FileReader();reader.onload=()=>{preview.src=String(reader.result);preview.hidden=false;};reader.readAsDataURL(file);
 }
 async function publishToDynaWave(){
