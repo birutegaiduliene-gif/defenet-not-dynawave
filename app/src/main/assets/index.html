@@ -868,5 +868,74 @@ window.initDwAvatar=function(){
 };
 })();
 </script>
+
+<style id="dw-final-revamp">
+/* Final responsive polish and interaction safeguards */
+:root{--dw-safe-bottom:env(safe-area-inset-bottom,0px)}
+html,body{min-height:100%;overscroll-behavior-x:none}
+body{overflow-x:hidden}
+#menu.dw-app{width:100%;min-height:100dvh}
+#menu .dw-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#menu .dw-bottom-nav button{min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere}
+#menu .dw-bottom-nav button[hidden]{display:none!important}
+#menu .experience-card,#menu .quick-grid button,#menu .dw-bottom-nav button{ -webkit-tap-highlight-color:transparent}
+#menu .experience-card:focus-visible,#menu .dw-published-card:focus-visible{outline:3px solid #8ed8ff;outline-offset:3px}
+#menu .experience-card[aria-disabled="true"]{opacity:.65;cursor:not-allowed}
+#menu .dw-published-card img{max-width:100%}
+#dwAvatarCanvas{width:100%;min-height:280px;touch-action:pan-y;overflow:hidden;border-radius:18px}
+#dwAvatarCanvas canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#settingsPanel,#auth,#accountBar,#workPanel,#reportPanel,.dw-chat-panel{width:min(100% - 24px,920px)}
+#game{height:100dvh;min-height:100%;touch-action:none}
+#controls{padding-bottom:max(8px,var(--dw-safe-bottom))}
+#dwPauseOverlay{padding:max(16px,var(--dw-safe-bottom)) 16px}
+input,textarea,select{max-width:100%;min-width:0}
+button:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.25)}
+.dw-status-toast{position:fixed;z-index:9999;left:50%;bottom:calc(86px + var(--dw-safe-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:11px 15px;border-radius:13px;background:#13283a;color:#eaffff;border:1px solid #67d9ff66;box-shadow:0 12px 35px #0007;font-size:12px;font-weight:800;text-align:center}
+@media(max-width:900px){#menu .dw-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:650px){
+ #menu.dw-app{padding-left:12px!important;padding-right:12px!important}
+ #menu>.dw-topbar{margin-left:-2px!important;margin-right:-2px!important}
+ #menu .welcome-row{grid-template-columns:1fr!important}
+ #menu .experience-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #menu .experience-card{min-width:0}
+ #menu .experience-meta{align-items:flex-start}
+ #menu .experience-meta>div{min-width:0}
+ #menu .experience-meta b{overflow-wrap:anywhere}
+ #menu .dw-bottom-nav{left:8px!important;right:8px!important;width:auto!important;bottom:calc(5px + var(--dw-safe-bottom))!important}
+ #menu .dw-bottom-nav button{font-size:10px!important}
+}
+@media(max-width:360px){#menu .experience-grid{grid-template-columns:1fr!important}.top-actions{gap:5px}.icon-btn,.avatar-btn{width:36px!important;height:36px!important}}
+</style>
+<script id="dw-runtime-guard">
+(function(){
+ if(window.__dwRuntimeGuardInstalled)return;
+ window.__dwRuntimeGuardInstalled=true;
+ const seen=new Set();
+ function notify(message){
+  let toast=document.getElementById('dwRuntimeToast');
+  if(!toast){toast=document.createElement('div');toast.id='dwRuntimeToast';toast.className='dw-status-toast';toast.setAttribute('role','status');document.body.appendChild(toast);}
+  toast.textContent=message;toast.hidden=false;
+  clearTimeout(window.__dwRuntimeToastTimer);
+  window.__dwRuntimeToastTimer=setTimeout(()=>{toast.hidden=true;},4200);
+ }
+ window.addEventListener('error',function(event){
+  const message=String(event.message||'A feature could not load').slice(0,150);
+  if(seen.has(message))return;seen.add(message);
+  console.error('[DYNAWAVE]',message);
+  if(/three|webgl|renderer/i.test(message))notify('3D graphics could not start. Check your connection and reopen this feature.');
+ });
+ window.addEventListener('unhandledrejection',function(event){
+  const reason=event.reason;console.error('[DYNAWAVE async]',reason);
+  const message=String(reason&&reason.message||reason||'Connection problem');
+  if(/fetch|network|failed to fetch|load failed/i.test(message))notify('Connection issue. DYNAWAVE will keep working offline where possible.');
+ });
+ document.addEventListener('click',function(event){
+  const button=event.target&&event.target.closest?event.target.closest('button'):null;
+  if(button&&button.type!=='submit'&&button.disabled)event.preventDefault();
+ },true);
+ window.addEventListener('online',()=>notify('Connection restored.'));
+ window.addEventListener('offline',()=>notify('You are offline. Some online features are unavailable.'));
+})();
+</script>
 </body>
 </html>
