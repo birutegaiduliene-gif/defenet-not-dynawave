@@ -9,12 +9,9 @@ import android.webkit.WebViewClient;
 import android.webkit.JavascriptInterface;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
-import android.content.Intent;
-import android.net.Uri;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private String pendingWaveCoreSession = null;
     private boolean pageReady = false;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -34,38 +31,13 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        readWaveCoreIntent(getIntent());
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                pageReady = true;
-                deliverPendingWaveCoreSession();
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
-    }
-
-    @Override protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        setIntent(intent);
-        readWaveCoreIntent(intent);
-        deliverPendingWaveCoreSession();
-    }
-
-    private void readWaveCoreIntent(Intent intent) {
-        if (intent == null || intent.getData() == null) return;
-        Uri data = intent.getData();
-        if (!"dynawave".equals(data.getScheme()) || !"wavecore-connected".equals(data.getHost())) return;
-        String session = data.getQueryParameter("sessionId");
-        if (session != null && session.matches("[A-Za-z0-9-]{16,80}")) pendingWaveCoreSession = session;
-    }
-
-    private void deliverPendingWaveCoreSession() {
-        if (!pageReady || pendingWaveCoreSession == null || webView == null) return;
-        String session = pendingWaveCoreSession;
-        pendingWaveCoreSession = null;
-        webView.evaluateJavascript("window.handleWaveCoreReturn && window.handleWaveCoreReturn('" + session + "')", null);
     }
 
     private class OrientationBridge {
