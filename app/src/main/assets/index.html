@@ -894,5 +894,24 @@ window.initDwAvatar=function(){
  window.dwExecutorSample=function(which){const e=document.getElementById('dwExecutorEditor');if(!e)return;e.value=which==='clean'?'-- Fair-play test\\nprint("I follow the DYNAWAVE rules")\\nplayer.WalkSpeed = 16':'-- Anti-cheat detection test\\nprint("Trying a speed hack")\\nplayer.WalkSpeed = 100\\nplayer.GodMode = true\\nplayer:Teleport(0, 100, 0)'};
  window.showHubTab=function(tab,button){if(typeof original==='function')original(tab==='executor'?'home':tab,button);if(tab!=='executor')return;const sections=document.querySelectorAll('#menu>.welcome-row,#menu>.section-head,#menu>.search-wrap,#menu>.category-row,#menu>#experienceGrid,#menu>.quick-tools');sections.forEach(el=>el.classList.add('hidden'));const extra=document.getElementById('hubExtra');if(!extra)return;extra.classList.remove('hidden');extra.innerHTML='<section class="dw-executor"><div class="dw-executor-hero"><div class="eyebrow">DYNAWAVE SECURITY LAB</div><h2>Script Executor</h2><p>Test whether players attempt to break DYNAWAVE rules. Scripts run in a restricted simulation; the server records suspicious attempts.</p><div style="margin-top:13px"><span id="dwExecutorStatus" class="dw-executor-status">NOT CONNECTED</span></div></div><div class="dw-executor-toolbar"><button id="dwExecutorConnect" class="dw-executor-connect" onclick="dwExecutorConnect()">CONNECT</button><button class="dw-executor-stop" onclick="dwExecutorDisconnect()">DISCONNECT</button><button class="dw-executor-run" onclick="dwExecutorRun()">▶ EXECUTE</button></div><div class="dw-executor-metrics"><div class="dw-executor-metric"><strong id="dwExecutorSession">—</strong><span>Session</span></div><div class="dw-executor-metric"><strong id="dwExecutorRuns">0</strong><span>Runs</span></div><div class="dw-executor-metric"><strong id="dwExecutorFlags">0</strong><span>Flags</span></div></div><div class="dw-executor-card"><b>Lua test editor</b><p>Try the safe example scripts or write supported test commands.</p><div class="dw-executor-samples"><button onclick="dwExecutorSample(\'clean\')">Fair-play sample</button><button onclick="dwExecutorSample(\'cheat\')">Cheat-attempt sample</button></div><textarea id="dwExecutorEditor" class="dw-executor-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">-- Anti-cheat detection test\\nprint("Trying a speed hack")\\nplayer.WalkSpeed = 100\\nplayer.GodMode = true</textarea></div><div class="dw-executor-card"><b>Output console</b><div id="dwExecutorConsole" class="dw-executor-console" aria-live="polite">Waiting for connection…</div></div><div class="dw-executor-card"><b>Test rules</b><ul><li>Default WalkSpeed: 16; higher values are flagged.</li><li>Default JumpPower: 50; higher values are flagged.</li><li>God mode and teleport attempts are flagged.</li><li>Unrestricted Lua, network and operating-system calls are blocked.</li></ul></div><div class="dw-executor-note">TEST BUILD: This is a restricted anti-cheat simulator, not an unrestricted Lua VM. Server event history is temporary and this build does not yet grant Dynex or certify a 365-day fair-play reward.</div></section>';refresh();add('Executor ready. Press CONNECT to begin.','');};
 })();
+</script><script>
+(function(){
+ const SERVER=(window.DYNAWAVE_SERVER_URL||'https://dynaserver.onrender.com').replace(/\/$/,'');
+ window.handleWaveCoreReturn=async function(sessionId){
+  if(!sessionId||!/^[A-Za-z0-9-]{16,80}$/.test(sessionId))return;
+  try{
+   const response=await fetch(SERVER+'/api/executor/session/'+encodeURIComponent(sessionId),{cache:'no-store'});
+   const data=await response.json();
+   if(!response.ok||!data.connected)return;
+   let toast=document.getElementById('waveCoreConnectedToast');
+   if(!toast){toast=document.createElement('div');toast.id='waveCoreConnectedToast';toast.style.cssText='position:fixed;z-index:999999;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);width:min(90%,420px);padding:16px 20px;border-radius:18px;background:linear-gradient(120deg,#123e38,#145c50);border:1px solid #50d7b1;box-shadow:0 12px 40px #0008;color:#effff9;font:800 15px/1.4 system-ui;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s';document.body.appendChild(toast)}
+   toast.textContent='✓ WAVECORE CONNECTED TO DYNAWAVE';toast.style.opacity='1';
+   if(window.__waveCoreToastTimer)clearTimeout(window.__waveCoreToastTimer);
+   window.__waveCoreToastTimer=setTimeout(()=>{toast.style.opacity='0';setTimeout(()=>toast.remove(),250)},10000);
+  }catch(e){console.warn('WaveCore session validation failed',e)}
+ };
+ const session=new URLSearchParams(location.search).get('wavecore_session');
+ if(session)window.handleWaveCoreReturn(session);
+})();
 </script></body>
 </html>
