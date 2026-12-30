@@ -18,7 +18,6 @@ const io = new Server(server, {
 
 const rooms = new Map();
 const playerRoom = new Map();
-const executorSessions = new Map();
 const MAX_PLAYERS_PER_ROOM = 20;
 const MAX_CHAT_HISTORY = 40;
 const ALLOWED_GAMES = new Set(['fps', 'sandbox']);
@@ -97,56 +96,6 @@ app.get('/health', (_req, res) => {
     players: playerRoom.size,
     uptime: Math.floor(process.uptime())
   });
-});
-
-// WaveCore private-test connection handshake. This grants no game privileges.
-app.post('/api/executor/connect', (req, res) => {
-  const clientId = cleanText(req.body && req.body.clientId, 80);
-  const playerName = cleanName(req.body && req.body.playerName);
-  if (!clientId) return res.status(400).json({ error: 'A client ID is required.' });
-  const now = Date.now();
-  for (const [id, session] of executorSessions) {
-    if (session.expiresAt <= now) executorSessions.delete(id);
-  }
-  const sessionId = require('crypto').randomUUID();
-  executorSessions.set(sessionId, {
-    clientId,
-    playerName,
-    createdAt: now,
-    expiresAt: now + 30 * 60 * 1000,
-    events: []
-  });
-  res.set('Cache-Control', 'no-store');
-  res.status(201).json({ connected: true, sessionId, playerName, expiresAt: now + 30 * 60 * 1000 });
-});
-
-app.get('/api/executor/session/:sessionId', (req, res) => {
-  const session = executorSessions.get(cleanText(req.params.sessionId, 80));
-  if (!session || session.expiresAt <= Date.now()) {
-    if (session) executorSessions.delete(req.params.sessionId);
-    return res.status(404).json({ connected: false, error: 'Session not found or expired.' });
-  }
-  res.set('Cache-Control', 'no-store');
-  res.json({ connected: true, playerName: session.playerName, expiresAt: session.expiresAt });
-});
-
-app.post('/api/executor/event', (req, res) => {
-  const sessionId = cleanText(req.body && req.body.sessionId, 80);
-  const session = executorSessions.get(sessionId);
-  if (!session || session.expiresAt <= Date.now()) {
-    if (session) executorSessions.delete(sessionId);
-    return res.status(404).json({ error: 'Session not found or expired.' });
-  }
-  const type = cleanText(req.body && req.body.type, 40);
-  const details = req.body && req.body.details && typeof req.body.details === 'object'
-    ? JSON.stringify(req.body.details).slice(0, 500) : '{}';
-  const allowed = new Set(['disconnect','script_run','blocked_command','speed_attempt','jump_attempt','godmode_attempt','teleport_attempt','safe_command']);
-  if (!allowed.has(type)) return res.status(400).json({ error: 'Unsupported event type.' });
-  session.events.push({ type, details, at: Date.now() });
-  if (session.events.length > 100) session.events.shift();
-  if (type === 'disconnect') executorSessions.delete(sessionId);
-  res.set('Cache-Control', 'no-store');
-  res.json({ ok: true, flagged: ['blocked_command','speed_attempt','jump_attempt','godmode_attempt','teleport_attempt'].includes(type) });
 });
 
 const aiRequests = new Map();
