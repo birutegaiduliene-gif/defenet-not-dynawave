@@ -1,17 +1,23 @@
 # DYNAWAVE Android
 
-Android packaging project for DYNAWAVE HCODX.
+Android packaging project for DYNAWAVE.
 
 ## Build
 
 Every push to `main`, or a manual run from **Actions → Build DYNAWAVE Android APK**, builds a debug APK.
 
-After a successful run, open the workflow run and download the **DYNAWAVE-Android-APK** artifact. The file is `app-debug.apk`.
+After a successful run, download the **DYNAWAVE-Android-APK** artifact. The APK is also published as a GitHub Release asset.
 
-## Notes
+## Current app
 
-- The app loads the saved DYNAWAVE HTML from the local Android assets folder.
-- JavaScript, Web Storage, WebGL/WebView rendering, and internet access are enabled for the current game code and its CDN libraries.
-- The online server browser still needs a real deployed DYNAWAVE backend URL; the HTML currently contains a placeholder URL.
-- Login, Dymands, reports, and moderation in this saved build are browser-local demo features, not secure online accounts.
-- This first build is an unsigned-for-release debug APK, signed with the standard debug key by the Android build tools. A public Play Store release needs a separately configured release signing key.
+- The Android app loads the DYNAWAVE HTML and game code from local assets.
+- JavaScript, Web Storage, WebGL/WebView rendering, and internet access are enabled.
+- Multiplayer rooms and in-game chat connect to `https://dynaserver.onrender.com`.
+- Community publishing uses the DYNAWAVE publishing API.
+- The app's current login, Dynex balance, daily reward, reports, and moderation screens are local demo features. They are not secure online accounts or server-authoritative currency.
+- DYNA Studio is hidden from the mobile navigation; desktop web access remains separate.
+- The retired executor/companion integration has been removed.
+
+## Release signing
+
+The workflow produces a debug-signed APK for testing. A public Play Store release needs a separately configured release signing key.
