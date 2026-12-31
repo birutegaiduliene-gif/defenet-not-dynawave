@@ -23,9 +23,11 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install
-      - name: Build Windows installer
+      - name: Build Windows installer and publish updater metadata
         working-directory: desktop
-        run: npm run dist:win
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis --x64 --publish always
       - name: Verify packaged application exists
         shell: pwsh
         run: |
@@ -63,11 +65,4 @@ jobs:
           name: DYNAWAVE-Windows-Installer
           path: desktop/dist/*.exe
           if-no-files-found: error
-      - name: Publish direct-download release asset
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: DYNAWAVE 1.0.0
-          make_latest: true
-          files: desktop/dist/*.exe
-          fail_on_unmatched_files: true
+          retention-days: 30
