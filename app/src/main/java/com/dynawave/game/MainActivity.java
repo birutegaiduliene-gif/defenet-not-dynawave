@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (webView != null) {
             webView.evaluateJavascript("(function(){var g=document.getElementById('game');if(g&&g.style.display==='block'){if(typeof exitGame==='function')exitGame();return 'game';}var s=document.getElementById('dwServerBrowser');if(s&&!s.classList.contains('hidden')){if(typeof closeDynawaveServers==='function')closeDynawaveServers();return 'servers';}var a=document.getElementById('auth');if(a&&!a.classList.contains('hidden')){if(typeof showMenu==='function')showMenu();return 'auth';}return 'none';})()",
-                value -> { if ("\\"none\\"".equals(value)) finish(); });
+                value -> { if (value != null && value.contains("none")) finish(); });
         } else super.onBackPressed();
     }
 
