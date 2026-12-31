@@ -1060,14 +1060,37 @@ html,body{min-height:100%;background:#090e18!important;color:#f5f8ff!important}#
 <script id="dw-startup-recovery">
 (function(){
  function recover(){
-  var menu=document.getElementById('menu'),classic=document.getElementById('dwClassicMenu');
-  if(menu){menu.classList.remove('hidden');if(getComputedStyle(menu).display==='none')menu.style.display='block';}
-  if(menu&&menu.children.length&&menu.getBoundingClientRect().height>0)return;
-  if(classic){classic.classList.add('hidden');}
+  var menu=document.getElementById('menu');
+  var classic=document.getElementById('dwClassicMenu');
   var panel=document.getElementById('dwStartupRecovery');
-  if(panel){panel.style.display='grid';var msg=document.getElementById('dwStartupRecoveryMessage');if(msg)msg.textContent='The home screen could not start. Tap reload to try again.';}
+  var game=document.getElementById('game');
+  var auth=document.getElementById('auth');
+  var settings=document.getElementById('settingsPanel');
+  var chat=document.getElementById('dwChatPanel');
+  if(game)game.style.display='none';
+  if(auth)auth.classList.add('hidden');
+  if(settings)settings.classList.add('hidden');
+  if(chat)chat.classList.add('hidden');
+  if(classic)classic.classList.add('hidden');
+  if(menu){
+   menu.classList.remove('hidden');
+   menu.style.setProperty('display','block','important');
+   menu.style.setProperty('visibility','visible','important');
+   menu.style.setProperty('opacity','1','important');
+   menu.style.setProperty('min-height','100vh','important');
+   menu.style.setProperty('height','auto','important');
+   menu.style.setProperty('position','relative','important');
+   menu.style.setProperty('z-index','2','important');
+  }
+  if(panel)panel.style.display='none';
+  if(menu&&menu.children.length){
+   var msg=document.getElementById('dwStartupRecoveryMessage');
+   if(msg)msg.textContent='Home screen restored.';
+   return;
+  }
+  if(panel){panel.style.display='grid';var msg=document.getElementById('dwStartupRecoveryMessage');if(msg)msg.textContent='DYNAWAVE could not find its home screen content. Tap reload to try again.';}
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(recover,900)});else setTimeout(recover,900);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(recover,500)});else setTimeout(recover,500);
  window.addEventListener('error',function(e){if(e&&e.message){var p=document.getElementById('dwStartupRecoveryMessage');if(p)p.textContent='Startup error: '+String(e.message).slice(0,120);}});
 })();
 </script>
