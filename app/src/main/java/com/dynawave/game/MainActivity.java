@@ -2,18 +2,10 @@ package com.dynawave.game;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.DownloadManager;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.net.Uri;
-import android.os.Environment;
 import org.json.JSONObject;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import android.os.Bundle;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -31,25 +23,9 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private WebView webView;
     private TextView diagnosticView;
+    private static final String GAME_URL = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/app/src/main/assets/index.html";
+    private static final String GAME_BASE = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/app/src/main/assets/";
     private static final String PUBLIC_MANIFEST = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/updates/public/manifest.json";
-    private long pendingDownloadId = -1;
-    private final BroadcastReceiver updateReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) {
-            if (!DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) return;
-            long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-            if (id != pendingDownloadId) return;
-            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-            Uri apkUri = manager.getUriForDownloadedFile(id);
-            if (apkUri == null) {
-                showDiagnostic("DYNAWAVE update failed", "The downloaded update could not be opened.");
-                return;
-            }
-            Intent install = new Intent(Intent.ACTION_VIEW);
-            install.setDataAndType(apkUri, "application/vnd.android.package-archive");
-            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(install);
-        }
-    };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -70,10 +46,11 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                if (url == null || !url.startsWith("file:///android_asset/index.html")) return;
+                if (url == null || !(url.startsWith("file:///android_asset/index.html") || url.startsWith(GAME_BASE))) return;
                 String check = "(function(){var m=document.getElementById('menu'),r=document.getElementById('dwStartupRecovery'),g=document.getElementById('game'),a=document.getElementById('auth'),sp=document.getElementById('settingsPanel'),c=document.getElementById('dwChatPanel');if(m){m.classList.remove('hidden');m.style.setProperty('display','block','important');m.style.setProperty('visibility','visible','important');m.style.setProperty('opacity','1','important');}if(g)g.style.display='none';if(a)a.classList.add('hidden');if(sp)sp.classList.add('hidden');if(c)c.classList.add('hidden');var hero=m&&m.querySelector('.welcome-row'),nav=m&&m.querySelector('.dw-bottom-nav'),h=m?Math.round(m.getBoundingClientRect().height):0,hh=hero?Math.round(hero.getBoundingClientRect().height):0,nh=nav?Math.round(nav.getBoundingClientRect().height):0;var ok=!!(m&&hero&&nav&&h>0&&hh>0);if(ok){if(r)r.style.setProperty('display','none','important');return 'HOME_OK | menu='+h+' | hero='+hh+' | nav='+nh+' | multiplayer='+!!window.io+' (not required for home)';}var b=document.body;return 'HOME_CONTENT_MISSING | menu='+!!m+' | hero='+!!hero+' | nav='+!!nav+' | height='+h+' | heroHeight='+hh+' | ready='+document.readyState+' | title='+document.title+' | multiplayerLibrary='+!!window.io+' (connection is separate) | body='+(b?b.innerText.slice(0,700):'NO BODY')+' | ids='+Array.from(document.querySelectorAll('[id]')).slice(0,45).map(x=>x.id).join(',');})()";
                 final int[] attempts = {0};
                 Runnable[] verify = new Runnable[1];
@@ -128,69 +105,67 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams diagnosticParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         root.addView(diagnosticView, diagnosticParams);
         setContentView(root);
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_EXPORTED);
-        } else {
-            registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
-        }
         webView.loadUrl("file:///android_asset/index.html");
         checkForPublicUpdate(false);
     }
 
 
-    private int installedVersionCode() {
-        try {
-            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-            if (android.os.Build.VERSION.SDK_INT >= 28) return (int) info.getLongVersionCode();
-            return info.versionCode;
-        } catch (Exception e) { return 0; }
-    }
-
+    // The Android shell stays installed. Only the HTML game is refreshed from the public repo.
     private void checkForPublicUpdate(boolean manual) {
         new Thread(() -> {
-            HttpURLConnection connection = null;
+            java.net.HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL(PUBLIC_MANIFEST + "?t=" + System.currentTimeMillis()).openConnection();
-                connection.setConnectTimeout(8000);
-                connection.setReadTimeout(8000);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-                StringBuilder body = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) body.append(line);
-                reader.close();
-                JSONObject manifest = new JSONObject(body.toString());
-                int latestCode = manifest.optInt("versionCode", 0);
-                String latestName = manifest.optString("versionName", "new version");
-                String apkUrl = manifest.optString("apkUrl", "");
-                if ("public".equals(manifest.optString("channel", "public")) &&
-                    latestCode > installedVersionCode() && apkUrl.startsWith("https://")) {
-                    runOnUiThread(() -> downloadPublicUpdate(apkUrl, latestName));
-                } else if (manual) {
-                    notifyUpdateCheck(latestCode > 0 ? "DYNAWAVE is already up to date." : "Could not read the public update version.");
+                String manifestUrl = PUBLIC_MANIFEST + "?t=" + System.currentTimeMillis();
+                connection = (java.net.HttpURLConnection) new java.net.URL(manifestUrl).openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(15000);
+                String manifestText = readResponse(connection);
+                connection.disconnect();
+                connection = null;
+                JSONObject manifest = new JSONObject(manifestText);
+                if (!"public".equals(manifest.optString("channel", "public"))) {
+                    if (manual) notifyUpdateCheck("No public game update is available.");
+                    return;
                 }
-            } catch (Exception ignored) {
-                if (manual) notifyUpdateCheck("Update check failed. Check your internet connection and try again.");
-                // Update checks are optional; offline users can continue using DYNAWAVE.
+                String gameUrl = manifest.optString("gameUrl", GAME_URL);
+                if (!gameUrl.startsWith("https://raw.githubusercontent.com/")) {
+                    throw new Exception("Invalid public game update URL");
+                }
+                connection = (java.net.HttpURLConnection) new java.net.URL(gameUrl + "?t=" + System.currentTimeMillis()).openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(20000);
+                String html = readResponse(connection);
+                if (html.length() < 5000 || !html.toLowerCase().contains("<html")) {
+                    throw new Exception("Downloaded game file is incomplete");
+                }
+                java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(cache)) {
+                    out.write(html.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                final String updatedHtml = html;
+                final String gameVersion = manifest.optString("gameVersion", "latest");
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        webView.loadDataWithBaseURL(GAME_BASE, updatedHtml, "text/html", "UTF-8", null);
+                        if (manual) notifyUpdateCheck("Game updated to " + gameVersion + ". APK unchanged.");
+                    }
+                });
+            } catch (Exception e) {
+                if (manual) notifyUpdateCheck("Game update failed. Your installed game is unchanged.");
+                // The bundled game remains available offline.
             } finally {
                 if (connection != null) connection.disconnect();
             }
         }).start();
     }
 
-    private void downloadPublicUpdate(String apkUrl, String versionName) {
-        try {
-            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
-            request.setTitle("DYNAWAVE " + versionName);
-            request.setDescription("Downloading official DYNAWAVE update");
-            request.setMimeType("application/vnd.android.package-archive");
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "DYNAWAVE-update.apk");
-            pendingDownloadId = manager.enqueue(request);
-            notifyUpdateCheck("New update found. Download started automatically.");
-        } catch (Exception e) {
-            notifyUpdateCheck("Could not start the update download.");
-            showDiagnostic("DYNAWAVE update failed", e.getMessage() == null ? "Could not start download." : e.getMessage());
+    private String readResponse(java.net.HttpURLConnection connection) throws Exception {
+        try (java.io.InputStream in = connection.getInputStream();
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            return out.toString("UTF-8");
         }
     }
 
@@ -210,7 +185,7 @@ public class MainActivity extends Activity {
 
     private class OrientationBridge {
         @JavascriptInterface public void testPublicUpdate() { checkForPublicUpdate(true); }
-    @JavascriptInterface public void setOrientation(String mode) {
+        @JavascriptInterface public void setOrientation(String mode) {
             runOnUiThread(() -> setRequestedOrientation("landscape".equals(mode)
                 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
         }
@@ -224,7 +199,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        try { unregisterReceiver(updateReceiver); } catch (Exception ignored) {}
         if (webView != null) { webView.loadUrl("about:blank"); webView.destroy(); webView = null; }
         super.onDestroy();
     }
