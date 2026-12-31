@@ -5,5 +5,5 @@
   "apkUrl": "https://github.com/birutegaiduliene-gif/defenet-not-dynawave/releases/download/v1.0.0/DYNAWAVE-Android.apk",
   "releaseNotes": "Game content updates download inside the installed DYNAWAVE app. No APK reinstall for game changes.",
   "gameVersion": "1.0.0",
-  "gameUrl": "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/app/src/main/assets/index.html"
+  "gameUrl": "https://cdn.jsdelivr.net/gh/birutegaiduliene-gif/defenet-not-dynawave@main/app/src/main/assets/index.html"
 }
