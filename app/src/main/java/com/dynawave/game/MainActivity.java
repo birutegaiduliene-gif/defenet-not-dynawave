@@ -209,7 +209,8 @@ public class MainActivity extends Activity {
     }
 
     private class OrientationBridge {
-        @JavascriptInterface public void setOrientation(String mode) {
+        @JavascriptInterface public void testPublicUpdate() { checkForPublicUpdate(true); }
+    @JavascriptInterface public void setOrientation(String mode) {
             runOnUiThread(() -> setRequestedOrientation("landscape".equals(mode)
                 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
         }
