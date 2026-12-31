@@ -26,7 +26,15 @@
  const defaults=(name)=>{const m=[...name.matchAll(/\[([^\]]*)\]|\(([^()]*)\)|<([^<>]*)>/g)];return m.map(x=>x[1]??x[2]??x[3]??"")};
  function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  function save(silent){try{localStorage.setItem("dwDynaBlocksProject",JSON.stringify({name:projectName,blocks,variables,gameJamEntry}));const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent=silent?"Autosaved on this device.":"Project saved on this device."}catch(err){const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent="Storage is full. Remove some blocks and try again."}}
- function addBlock(name){const vr=name.includes("(part)")||name.startsWith("Controller input");blocks.push({id:id(),category,name,inputs:defaults(name),side:vr&&name.includes("Controller (part)")?side:null});render();save(true)}
+ let insertTarget=null;
+ const isCBlock=n=>/^(repeat \(|forever$|if <> then$|if <> then else$|repeat until <>$)/.test(n);
+ function addBlock(name){
+  const vr=name.includes("(part)")||name.startsWith("Controller input");
+  const item={id:id(),category,name,inputs:defaults(name),side:vr&&name.includes("Controller (part)")?side:null};
+  if(isCBlock(name))item.children=[];
+  if(insertTarget&&Array.isArray(insertTarget.children))insertTarget.children.push(item);else blocks.push(item);
+  insertTarget=null;render();save(true);
+ }
  function chooseCategory(cat){category=cat;const title=document.getElementById("dwBlockCategoryTitle");if(title)title.textContent=cat;render()}
  function render(){
   const palette=document.getElementById("dwBlockPalette"),workspace=document.getElementById("dwBlockWorkspace");if(!palette||!workspace)return;
@@ -35,19 +43,24 @@
   names.forEach(name=>{const b=document.createElement("button");b.className="dw-block-button";b.style.setProperty("--block-color",colors[category]);b.textContent=name;b.onclick=()=>addBlock(name);palette.appendChild(b)});
   if(!names.length){const empty=document.createElement("div");empty.className="dw-block-empty";empty.textContent="No blocks match your search.";palette.appendChild(empty)}
   workspace.replaceChildren();
-  if(!blocks.length){const empty=document.createElement("div");empty.className="dw-block-empty";empty.textContent="Your script is empty. Choose a block from the palette to begin.";workspace.appendChild(empty)}
-  blocks.forEach((item,i)=>{
-   const card=document.createElement("div");card.className="dw-work-block dw-connected-block";card.dataset.blockIndex=i;card.style.setProperty("--block-color",colors[item.category]||"#20a9c8");
-   const head=document.createElement("div");head.className="dw-work-head";
-   const label=document.createElement("b");label.textContent=item.name;head.appendChild(label);
-   const actions=document.createElement("div");actions.className="dw-work-tools";
-   [["↑","Move up",()=>{if(i>0){[blocks[i-1],blocks[i]]=[blocks[i],blocks[i-1]];render();save(true)}}],["↓","Move down",()=>{if(i<blocks.length-1){[blocks[i+1],blocks[i]]=[blocks[i],blocks[i+1]];render();save(true)}}],["⧉","Duplicate",()=>{blocks.splice(i+1,0,{...item,id:id(),inputs:[...(item.inputs||[])]});render();save(true)}],["×","Delete",()=>{blocks.splice(i,1);render();save(true)}]].forEach(([txt,tip,fn])=>{const b=document.createElement("button");b.type="button";b.className="dw-mini-action";b.textContent=txt;b.title=tip;b.setAttribute("aria-label",tip);b.onclick=fn;actions.appendChild(b)});
-   head.appendChild(actions);card.appendChild(head);
-   if(item.inputs&&item.inputs.length){const fields=document.createElement("div");fields.className="dw-block-fields";item.inputs.forEach((v,j)=>{const input=document.createElement("input");input.value=v;input.setAttribute("aria-label","Block input "+(j+1));input.onchange=()=>{item.inputs[j]=input.value;save(true)};fields.appendChild(input)});card.appendChild(fields)}
-   if(item.side){const tag=document.createElement("span");tag.className="dw-vr-side";tag.textContent=item.side+" controller";card.appendChild(tag)}
-   workspace.appendChild(card);
-  });
-  const count=document.getElementById("dwBlockCount");if(count)count.textContent=blocks.length+" blocks";
+  const renderStack=(stack,host,depth=0)=>{
+   if(!stack.length){const empty=document.createElement("div");empty.className="dw-scratch-drop";empty.textContent=depth?"Drop blocks into this C-block":"Choose a block from the palette";host.appendChild(empty)}
+   stack.forEach((item,i)=>{
+    if(!Array.isArray(item.inputs))item.inputs=defaults(item.name);
+    const color=colors[item.category]||"#4c97ff",wrap=document.createElement("div");
+    wrap.className="dw-scratch-block "+(isCBlock(item.name)?"dw-scratch-c":"");wrap.style.setProperty("--block-color",color);wrap.dataset.blockId=item.id;
+    const line=document.createElement("div");line.className="dw-scratch-line";
+    const parts=item.name.split(/(\[[^\]]*\]|\([^()]*\)|<[^<>]*>)/g);let slot=0;
+    parts.forEach(part=>{if(!part)return;const m=part.match(/^\[([\s\S]*)\]$|^\(([^()]*)\)$|^<([\s\S]*)>$/);if(m){const input=document.createElement("input");input.className="dw-scratch-input";input.value=item.inputs[slot]??m[1]??m[2]??m[3]??"";input.setAttribute("aria-label","Block input "+(slot+1));input.oninput=()=>{item.inputs[slot]=input.value;save(true)};line.appendChild(input);slot++}else line.appendChild(document.createTextNode(part))});
+    const tools=document.createElement("span");tools.className="dw-scratch-tools";
+    [["↑",()=>{if(i>0){[stack[i-1],stack[i]]=[stack[i],stack[i-1]];render();save(true)}}],["＋",()=>{if(!Array.isArray(item.children))item.children=[];insertTarget=item;const msg=document.getElementById("dwBlockSaveStatus");if(msg)msg.textContent="Choose a palette block to insert inside this block.";document.querySelector(".dw-blocks-panel")?.scrollIntoView({behavior:"smooth",block:"start"})}],["×",()=>{stack.splice(i,1);render();save(true)}]].forEach(([t,fn])=>{const btn=document.createElement("button");btn.type="button";btn.className="dw-scratch-tool";btn.textContent=t;btn.onclick=fn;tools.appendChild(btn)});
+    line.appendChild(tools);wrap.appendChild(line);
+    if(isCBlock(item.name)){const cavity=document.createElement("div");cavity.className="dw-scratch-cavity";renderStack(item.children||(item.children=[]),cavity,depth+1);wrap.appendChild(cavity);const foot=document.createElement("div");foot.className="dw-scratch-foot";foot.textContent=item.name.startsWith("if <> then else")?"else":" ";wrap.appendChild(foot)}
+    host.appendChild(wrap);
+   });
+  };
+  renderStack(blocks,workspace);
+  const count=document.getElementById("dwBlockCount");if(count)count.textContent=blocks.length+" top-level blocks";
   document.querySelectorAll("[data-dw-block-category]").forEach(b=>b.classList.toggle("active",b.dataset.dwBlockCategory===category));
   document.querySelectorAll("[data-dw-controller-side]").forEach(b=>b.classList.toggle("selected",b.dataset.dwControllerSide===side));
   const vr=document.getElementById("dwControllerSideOptions");if(vr)vr.style.display=category==="VR Extension"?"grid":"none";
@@ -56,93 +69,55 @@
  function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;const stage=document.getElementById("dwPreviewStage");if(stage){let svg=document.getElementById("dwPenSvg");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.id="dwPenSvg";svg.setAttribute("viewBox","0 0 600 300");svg.setAttribute("preserveAspectRatio","none");svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible";stage.insertBefore(svg,actor)}svg.replaceChildren();const w=stage.clientWidth||300,h=stage.clientHeight||185;svg.setAttribute("viewBox","0 0 "+w+" "+h);penStrokes.forEach(line=>{const p=document.createElementNS("http://www.w3.org/2000/svg","line");p.setAttribute("x1",w/2+line.x1);p.setAttribute("y1",h/2-line.y1);p.setAttribute("x2",w/2+line.x2);p.setAttribute("y2",h/2-line.y2);p.setAttribute("stroke",line.color);p.setAttribute("stroke-width",line.size);p.setAttribute("stroke-linecap","round");svg.appendChild(p)})}actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}}
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  async function runProject(){
-  if(running)return;
-  running=true;
-  const status=document.getElementById("dwRunStatus");
-  if(status)status.textContent="Running preview…";
-  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};
-  penStrokes=[];
+  if(running)return;running=true;
+  const status=document.getElementById("dwRunStatus");if(status)status.textContent="Running Scratch-style script…";
+  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];
   Object.keys(variables).forEach(k=>{if(typeof variables[k]!=="number"&&typeof variables[k]!=="string")variables[k]=0});
   stageUpdate();
-  const raw=(value)=>String(value??"").trim();
-  const number=(value,fallback=0)=>{
-   const key=raw(value).toLowerCase();
-   if(key==="x position")return sprite.x;
-   if(key==="y position")return sprite.y;
-   if(key==="direction")return sprite.rotation;
-   if(Object.prototype.hasOwnProperty.call(variables,raw(value)))return Number(variables[raw(value)])||0;
-   const parsed=Number(value);
-   return Number.isFinite(parsed)?parsed:fallback;
-  };
-  const condition=(value)=>{
-   const q=raw(value);
-   const m=q.match(/^(.+?)\s*(>=|<=|!=|=|>|<)\s*(.+)$/);
-   if(m){const a=number(m[1],NaN),b=number(m[3],NaN);if(Number.isFinite(a)&&Number.isFinite(b)){switch(m[2]){case">":return a>b;case"<":return a<b;case">=":return a>=b;case"<=":return a<=b;case"!=":return a!==b;default:return a===b}}return m[2]==="="?m[1]===m[3]:false}
-   if(q.toLowerCase()==="true")return true;
-   if(q.toLowerCase()==="false"||!q)return false;
-   if(Object.prototype.hasOwnProperty.call(variables,q))return !!variables[q];
-   return number(q,NaN)!==0&&!Number.isNaN(number(q,NaN));
-  };
-  const updateVars=()=>{
-   const panel=document.getElementById("dwVariableMonitor");
-   if(!panel)return;
-   panel.replaceChildren();
-   const entries=Object.entries(variables);
-   if(!entries.length){panel.textContent="No variables yet. Create one in the Variables category.";return}
-   entries.slice(0,12).forEach(([name,value])=>{const chip=document.createElement("span");chip.className="dw-variable-chip";chip.textContent=name+": "+String(value);panel.appendChild(chip)});
-  };
-  const moveTo=async(tx,ty,duration=0)=>{
-   const sx=sprite.x,sy=sprite.y,steps=duration?Math.max(1,Math.min(30,Math.ceil(duration/45))):1;
-   for(let step=1;step<=steps&&running;step++){
-    const t=step/steps;sprite.x=sx+(tx-sx)*t;sprite.y=sy+(ty-sy)*t;
-    if(sprite.penDown)penStrokes.push({x1:step===1?sx:sx+(tx-sx)*(step-1)/steps,y1:step===1?sy:sy+(ty-sy)*(step-1)/steps,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});
-    stageUpdate();if(steps>1)await wait(Math.max(16,duration/steps));
-   }
-  };
-  try{
-   for(let i=0;i<blocks.length&&running;i++){
-    const b=blocks[i],n=String(b.name||""),v=Array.isArray(b.inputs)?b.inputs:[];
-    const oldX=sprite.x,oldY=sprite.y;
-    if(n.startsWith("move (")){
-     const d=number(v[0],10),r=sprite.rotation*Math.PI/180;
-     await moveTo(sprite.x+Math.cos(r)*d,sprite.y+Math.sin(r)*d);
-    }else if(n.startsWith("turn ↻"))sprite.rotation+=number(v[0],15);
-    else if(n.startsWith("turn ↺"))sprite.rotation-=number(v[0],15);
-    else if(n.startsWith("point in direction"))sprite.rotation=number(v[0],90);
-    else if(n.startsWith("change x by"))sprite.x+=number(v[0],10);
-    else if(n.startsWith("set x to"))sprite.x=number(v[0]);
-    else if(n.startsWith("change y by"))sprite.y+=number(v[0],10);
-    else if(n.startsWith("set y to"))sprite.y=number(v[0]);
-    else if(n.startsWith("go to x:")){sprite.x=number(v[0]);sprite.y=number(v[1])}
-    else if(n.startsWith("go to [")){if(String(v[0]).toLowerCase().includes("random")){sprite.x=(Math.random()-.5)*220;sprite.y=(Math.random()-.5)*100}else{sprite.x=0;sprite.y=0}}
-    else if(n.startsWith("glide (")&&n.includes("x:"))await moveTo(number(v[1]),number(v[2]),Math.max(0,number(v[0],1))*1000);
-    else if(n.startsWith("glide (")){const d=Math.max(0,number(v[0],1))*1000;await moveTo((Math.random()-.5)*220,(Math.random()-.5)*100,d)}
-    else if(n==="if on edge, bounce"){const stage=document.getElementById("dwPreviewStage"),w=stage?.clientWidth||320,h=stage?.clientHeight||185;if(sprite.x>w/2-24||sprite.x<-(w/2-24)){sprite.rotation=180-sprite.rotation;sprite.x=Math.max(-w/2+24,Math.min(w/2-24,sprite.x))}if(sprite.y>h/2-24||sprite.y<-(h/2-24)){sprite.rotation=-sprite.rotation;sprite.y=Math.max(-h/2+24,Math.min(h/2-24,sprite.y))}}
-    else if(n==="pen down")sprite.penDown=true;
-    else if(n==="pen up")sprite.penDown=false;
-    else if(n==="erase all")penStrokes=[];
-    else if(n.startsWith("set pen color to"))sprite.penColor=/^#[0-9a-f]{6}$/i.test(v[0])?v[0]:"#ff0000";
-    else if(n.startsWith("set pen size to"))sprite.penSize=Math.max(1,Math.min(30,number(v[0],3)));
-    else if(n.startsWith("change pen size by"))sprite.penSize=Math.max(1,Math.min(30,sprite.penSize+number(v[0],1)));
-    else if(n==="show")sprite.visible=true;
-    else if(n==="hide")sprite.visible=false;
-    else if(n.startsWith("change size by"))sprite.size=Math.max(10,Math.min(300,sprite.size+number(v[0],10)));
-    else if(n.startsWith("set size to"))sprite.size=Math.max(10,Math.min(300,number(v[0],100)));
-    else if(n.startsWith("say [")||n.startsWith("think [")){sprite.say=raw(v[0]);}
-    else if(n.startsWith("set [")&&n.includes(" to (")){variables[raw(v[0])]=number(v[1]);updateVars()}
-    else if(n.startsWith("change [")&&n.includes(" by (")){variables[raw(v[0])]=(number(variables[raw(v[0])],0)+number(v[1],1));updateVars()}
-    else if(n.startsWith("wait ("))await wait(Math.max(0,Math.min(10,number(v[0],1)))*1000);
-    else if(n==="reset timer"){}
-    if(sprite.penDown&&(sprite.x!==oldX||sprite.y!==oldY)&&!n.startsWith("move ("))penStrokes.push({x1:oldX,y1:oldY,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});
-    stageUpdate();updateVars();
-    await wait(100);
-   }
-   if(status&&running)status.textContent="Preview finished · "+blocks.length+" blocks checked.";
-  }catch(e){if(status)status.textContent="Preview stopped safely. Check the block inputs.";console.error("[DynaBlocks preview]",e)}
-  running=false;
-  updateVars();
+  const raw=v=>String(v??"").trim();
+  const num=(v,d=0)=>{const k=raw(v);if(k.toLowerCase()==="x position")return sprite.x;if(k.toLowerCase()==="y position")return sprite.y;if(k.toLowerCase()==="direction")return sprite.rotation;if(Object.prototype.hasOwnProperty.call(variables,k))return Number(variables[k])||0;const n=Number(k);return Number.isFinite(n)?n:d};
+  const truth=v=>{const q=raw(v);if(q==="true")return true;if(q==="false"||!q)return false;const m=q.match(/^(.+?)\s*(>=|<=|!=|=|>|<)\s*(.+)$/);if(m){const a=num(m[1],NaN),b=num(m[3],NaN);switch(m[2]){case">":return a>b;case"<":return a<b;case">=":return a>=b;case"<=":return a<=b;case"!=":return a!==b;default:return a===b}}return Object.prototype.hasOwnProperty.call(variables,q)?!!variables[q]:!!num(q,0)};
+  const updateVars=()=>{const p=document.getElementById("dwVariableMonitor");if(!p)return;p.replaceChildren();const entries=Object.entries(variables);if(!entries.length){p.textContent="No variables yet.";return}entries.slice(0,20).forEach(([k,v])=>{const c=document.createElement("span");c.className="dw-variable-chip";c.textContent=k+": "+v;p.appendChild(c)})};
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const move=async(x,y,ms=0)=>{const sx=sprite.x,sy=sprite.y,steps=ms?Math.max(1,Math.min(40,Math.ceil(ms/35))):1;for(let j=1;j<=steps&&running;j++){const t=j/steps,px=sprite.x,py=sprite.y;sprite.x=sx+(x-sx)*t;sprite.y=sy+(y-sy)*t;if(sprite.penDown)penStrokes.push({x1:px,y1:py,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});stageUpdate();if(ms)await wait(ms/steps)}};
+  let steps=0;
+  const execute=async(stack)=>{for(let i=0;i<stack.length&&running;i++){if(++steps>5000){running=false;throw new Error("Safety stop: script exceeded 5,000 block steps.")}const b=stack[i],n=String(b.name||""),v=b.inputs||[],children=Array.isArray(b.children)?b.children:[];
+   if(n.startsWith("repeat (")){const times=Math.max(0,Math.min(1000,Math.floor(num(v[0],10))));for(let k=0;k<times&&running;k++)await execute(children)}
+   else if(n==="forever"){let guard=0;while(running&&guard++<500)await execute(children)}
+   else if(n.startsWith("if <> then else")){await execute(truth(v[0])?children:(b.elseChildren||[]))}
+   else if(n.startsWith("if <> then")){if(truth(v[0]))await execute(children)}
+   else if(n.startsWith("repeat until")){let guard=0;while(running&&!truth(v[0])&&guard++<500)await execute(children)}
+   else if(n.startsWith("wait until")){let guard=0;while(running&&!truth(v[0])&&guard++<500)await wait(50)}
+   else if(n.startsWith("move (")){const d=num(v[0],10),r=sprite.rotation*Math.PI/180;await move(sprite.x+Math.cos(r)*d,sprite.y+Math.sin(r)*d)}
+   else if(n.startsWith("turn ↻"))sprite.rotation+=num(v[0],15);
+   else if(n.startsWith("turn ↺"))sprite.rotation-=num(v[0],15);
+   else if(n.startsWith("point in direction"))sprite.rotation=num(v[0],90);
+   else if(n.startsWith("change x by"))sprite.x+=num(v[0],10);
+   else if(n.startsWith("set x to"))sprite.x=num(v[0]);
+   else if(n.startsWith("change y by"))sprite.y+=num(v[0],10);
+   else if(n.startsWith("set y to"))sprite.y=num(v[0]);
+   else if(n.startsWith("go to x:")){sprite.x=num(v[0]);sprite.y=num(v[1])}
+   else if(n.startsWith("go to [")){sprite.x=String(v[0]).includes("random")?(Math.random()-.5)*220:0;sprite.y=String(v[0]).includes("random")?(Math.random()-.5)*100:0}
+   else if(n.startsWith("glide (")&&n.includes("x:"))await move(num(v[1]),num(v[2]),Math.max(0,num(v[0],1))*1000);
+   else if(n.startsWith("glide ("))await move((Math.random()-.5)*220,(Math.random()-.5)*100,Math.max(0,num(v[0],1))*1000);
+   else if(n==="if on edge, bounce"){const st=document.getElementById("dwPreviewStage"),w=st?.clientWidth||320,h=st?.clientHeight||185;if(Math.abs(sprite.x)>w/2-24)sprite.rotation=180-sprite.rotation;if(Math.abs(sprite.y)>h/2-24)sprite.rotation=-sprite.rotation;sprite.x=Math.max(-w/2+24,Math.min(w/2-24,sprite.x));sprite.y=Math.max(-h/2+24,Math.min(h/2-24,sprite.y))}
+   else if(n==="pen down")sprite.penDown=true;else if(n==="pen up")sprite.penDown=false;else if(n==="erase all")penStrokes=[];
+   else if(n.startsWith("set pen color"))sprite.penColor=/^#[0-9a-f]{6}$/i.test(v[0])?v[0]:"#ff0000";
+   else if(n.startsWith("set pen size"))sprite.penSize=Math.max(1,Math.min(30,num(v[0],3)));
+   else if(n==="show")sprite.visible=true;else if(n==="hide")sprite.visible=false;
+   else if(n.startsWith("change size by"))sprite.size=Math.max(10,Math.min(300,sprite.size+num(v[0],10)));
+   else if(n.startsWith("set size to"))sprite.size=Math.max(10,Math.min(300,num(v[0],100)));
+   else if(n.startsWith("say [")||n.startsWith("think ["))sprite.say=raw(v[0]);
+   else if(n.startsWith("set [")&&n.includes(" to (")){variables[raw(v[0])]=num(v[1]);updateVars()}
+   else if(n.startsWith("change [")&&n.includes(" by (")){variables[raw(v[0])]=num(variables[raw(v[0])])+num(v[1],1);updateVars()}
+   else if(n.startsWith("wait ("))await wait(Math.max(0,Math.min(10,num(v[0],1)))*1000);
+   else if(n==="reset timer"){}
+   stageUpdate();updateVars();await wait(45);
+  }};
+  try{await execute(blocks);if(status&&running)status.textContent="Script finished · "+steps+" block executions."}
+  catch(e){if(status)status.textContent="Script stopped: "+e.message;console.error("[DynaBlocks]",e)}
+  running=false;updateVars();
  }
-
  function openPreview(){
   if(!blocks.length){const status=document.getElementById("dwBlockSaveStatus");if(status)status.textContent="Add blocks first, then press the green flag.";return}
   running=false;
@@ -253,3 +228,19 @@
 })();
 
 (function(){const st=document.createElement('style');st.textContent="\n.dw-block-workspace{display:flex!important;flex-direction:column;align-items:flex-start;gap:0!important;padding:14px!important;overflow-x:hidden}\n.dw-connected-block{position:relative;width:min(94%,420px);margin:0 0 0 8px!important;border-radius:10px 12px 9px 9px!important;z-index:1}\n.dw-connected-block:not(:first-child){margin-top:0!important;border-top-left-radius:5px!important}\n.dw-connected-block:not(:first-child)::before{content:\"\";position:absolute;top:-7px;left:25px;width:28px;height:8px;background:var(--block-color,#f5ca28);border-radius:5px 5px 0 0}\n.dw-connected-block:not(:last-child)::after{content:\"\";position:absolute;bottom:-7px;left:25px;width:28px;height:8px;background:var(--block-color,#f5ca28);border-radius:0 0 5px 5px}\n.dw-blocks-home{display:grid;gap:13px}.dw-home-action{width:100%;text-align:left;background:#202d42;color:#fff;border:1px solid #536a88;border-radius:16px;padding:17px;font-size:16px}.dw-home-action span{display:block;color:#aebed2;font-size:11px;font-weight:400;margin-top:6px}.dw-home-create{background:linear-gradient(120deg,#f5ca28,#f39b32);color:#161b25;border:0}.dw-home-create span{color:#3b3219}.dw-home-jam{background:linear-gradient(120deg,#263d61,#533c75)}\n.dw-project-list{display:grid;gap:10px}.dw-project-card{background:var(--dw-panel);border:1px solid var(--dw-line);border-radius:15px;padding:14px;display:grid;gap:8px}.dw-project-card b{font-size:15px}.dw-project-card p{font-size:12px;color:var(--dw-muted);margin:0}.dw-project-card small{font-size:10px;color:var(--dw-muted)}.dw-project-card button{background:var(--dw-accent);color:var(--dw-ink)}\n.dw-block-footer-actions{display:grid;gap:8px}.dw-block-footer-actions button{background:var(--dw-tile);color:var(--dw-text);border:1px solid var(--dw-line)}.dw-blocks-panel textarea{width:100%;min-height:90px;padding:12px;border-radius:9px;background:#101827;color:white;border:1px solid var(--dw-line);resize:vertical}.dw-blocks-panel label{display:block;margin:10px 0 5px;font-size:10px;font-weight:900;letter-spacing:1px;color:var(--dw-muted)}\n";document.head.appendChild(st);})();
+
+(function(){const st=document.createElement('style');st.id='dw-scratch-editor-skin';st.textContent=`
+.dw-block-workspace{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:0!important;padding:14px!important;background:#151e2c!important;border:1px solid #40516a!important}
+.dw-scratch-block{--block-color:#4c97ff;position:relative;width:max-content;max-width:100%;min-width:220px;color:#fff;background:var(--block-color);border-radius:18px 8px 8px 8px;padding:8px 10px 9px;margin:0 0 0 8px;font:700 13px/1.5 system-ui;box-shadow:0 3px 0 color-mix(in srgb,var(--block-color),#000 35%);z-index:1}
+.dw-scratch-block+.dw-scratch-block{margin-top:-1px;border-top-left-radius:5px}
+.dw-scratch-line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:27px}
+.dw-scratch-input{display:inline-block!important;width:54px!important;min-width:34px!important;max-width:105px!important;height:23px!important;padding:2px 7px!important;margin:0!important;border:0!important;border-radius:20px!important;background:#fff!important;color:#252b36!important;text-align:center;font-size:12px!important;font-weight:600}
+.dw-scratch-tools{display:inline-flex;gap:3px;margin-left:auto}
+.dw-scratch-tool{width:23px;height:23px;padding:0;border:0;border-radius:50%;background:#0002;color:#fff;font-size:14px}
+.dw-scratch-c{border-radius:17px 8px 8px 8px;padding-bottom:7px;min-width:min(290px,95%)}
+.dw-scratch-cavity{margin:8px 0 2px 9px;padding:9px 5px 9px 10px;min-height:48px;background:#182536;border-left:7px solid #fff9;border-radius:0 10px 10px 0;display:flex;flex-direction:column;align-items:flex-start}
+.dw-scratch-cavity .dw-scratch-block{min-width:190px}
+.dw-scratch-foot{height:9px;width:62%;border-bottom:7px solid #fff;border-radius:0 0 0 8px;margin-left:1px}
+.dw-scratch-drop{font-size:10px;color:#b9c9dc;padding:12px 8px;border:1px dashed #8296b1;border-radius:8px;min-width:145px;margin:3px}
+.dw-block-button{border-radius:18px 7px 7px 7px!important;font-weight:800!important}
+`;document.head.appendChild(st)})();
