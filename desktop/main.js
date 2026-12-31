@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, dialog } = require('electron');
+const { app, BrowserWindow, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 
@@ -31,19 +31,8 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  mainWindow.webContents.on('did-fail-load', (_event, code, description, validatedURL) => {
-    if (validatedURL.startsWith('file://')) {
-      const message = 'DYNAWAVE could not load its bundled app files. Reinstall the latest Windows version.';
-      mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(
-        '<!doctype html><html><body style="margin:0;background:#090b10;color:#fff;font:16px Arial;padding:40px">' +
-        '<h1>DYNAWAVE could not start</h1><p>' + message + '</p><p style="color:#aeb6c9">Error ' +
-        String(code) + ': ' + description + '</p></body></html>'
-      ));
-    }
-  });
-
   mainWindow.loadFile(appHtml).catch((error) => {
-    const message = 'DYNAWAVE could not find its bundled app files. Please reinstall the latest Windows version.';
+    const message = 'DYNAWAVE could not find its bundled app files. Please reinstall the latest version.';
     mainWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(
       '<!doctype html><html><body style="margin:0;background:#090b10;color:#fff;font:16px Arial;padding:40px">' +
       '<h1>DYNAWAVE could not start</h1><p>' + message + '</p><pre style="color:#aeb6c9">' +
@@ -55,7 +44,7 @@ function createWindow() {
 }
 
 autoUpdater.on('update-downloaded', () => {
-  // Install silently when the user next exits DYNAWAVE.
+  // The downloaded installer is applied when DYNAWAVE exits.
   autoUpdater.quitAndInstall(false, true);
 });
 
@@ -63,22 +52,26 @@ autoUpdater.on('error', (error) => {
   console.error('DYNAWAVE updater error:', error);
 });
 
+function startUpdateChecks() {
+  if (updateCheckStarted || !app.isPackaged) return;
+  updateCheckStarted = true;
+
+  const check = () => autoUpdater.checkForUpdates().catch((error) => {
+    console.error('Could not check for DYNAWAVE updates:', error);
+  });
+
+  // Check shortly after launch, then periodically while the app stays open.
+  setTimeout(check, 5000);
+  setInterval(check, 6 * 60 * 60 * 1000);
+}
+
 app.whenReady().then(() => {
   app.setAppUserModelId('com.dynawave.desktop');
   createWindow();
+  startUpdateChecks();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
-
-  if (process.platform === 'win32' && !app.isPackaged && !updateCheckStarted) {
-    updateCheckStarted = true;
-    console.log('DYNAWAVE updates are disabled in development mode.');
-  } else if (process.platform === 'win32' && !updateCheckStarted) {
-    updateCheckStarted = true;
-    setTimeout(() => autoUpdater.checkForUpdates().catch((error) => {
-      console.error('Could not check for DYNAWAVE updates:', error);
-    }), 5000);
-  }
 });
 
 app.on('window-all-closed', () => {
