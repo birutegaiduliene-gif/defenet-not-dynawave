@@ -1,6 +1,19 @@
 package com.dynawave.game;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.Environment;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.os.Bundle;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -18,6 +31,25 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private WebView webView;
     private TextView diagnosticView;
+    private static final String PUBLIC_MANIFEST = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/updates/public/manifest.json";
+    private long pendingDownloadId = -1;
+    private final BroadcastReceiver updateReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (!DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) return;
+            long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+            if (id != pendingDownloadId) return;
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            Uri apkUri = manager.getUriForDownloadedFile(id);
+            if (apkUri == null) {
+                showDiagnostic("DYNAWAVE update failed", "The downloaded update could not be opened.");
+                return;
+            }
+            Intent install = new Intent(Intent.ACTION_VIEW);
+            install.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(install);
+        }
+    };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -96,7 +128,70 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams diagnosticParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         root.addView(diagnosticView, diagnosticParams);
         setContentView(root);
+        registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
         webView.loadUrl("file:///android_asset/index.html");
+        checkForPublicUpdate();
+    }
+
+
+    private int installedVersionCode() {
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            if (android.os.Build.VERSION.SDK_INT >= 28) return (int) info.getLongVersionCode();
+            return info.versionCode;
+        } catch (Exception e) { return 0; }
+    }
+
+    private void checkForPublicUpdate() {
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(PUBLIC_MANIFEST + "?t=" + System.currentTimeMillis()).openConnection();
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(8000);
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder body = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) body.append(line);
+                reader.close();
+                JSONObject manifest = new JSONObject(body.toString());
+                int latestCode = manifest.optInt("versionCode", 0);
+                String latestName = manifest.optString("versionName", "new version");
+                String apkUrl = manifest.optString("apkUrl", "");
+                if ("public".equals(manifest.optString("channel", "public")) &&
+                    latestCode > installedVersionCode() && apkUrl.startsWith("https://")) {
+                    runOnUiThread(() -> showUpdateDialog(latestName, apkUrl));
+                }
+            } catch (Exception ignored) {
+                // Update checks are optional; offline users can continue using DYNAWAVE.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
+    }
+
+    private void showUpdateDialog(String versionName, String apkUrl) {
+        new AlertDialog.Builder(this)
+            .setTitle("DYNAWAVE update available")
+            .setMessage("Version " + versionName + " is ready. Download the public update now?")
+            .setNegativeButton("Later", (dialog, which) -> {})
+            .setPositiveButton("Download update", (dialog, which) -> downloadPublicUpdate(apkUrl, versionName))
+            .show();
+    }
+
+    private void downloadPublicUpdate(String apkUrl, String versionName) {
+        try {
+            DownloadManager manager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(apkUrl));
+            request.setTitle("DYNAWAVE " + versionName);
+            request.setDescription("Downloading official DYNAWAVE update");
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "DYNAWAVE-update.apk");
+            pendingDownloadId = manager.enqueue(request);
+        } catch (Exception e) {
+            showDiagnostic("DYNAWAVE update failed", e.getMessage() == null ? "Could not start download." : e.getMessage());
+        }
     }
 
     private void showDiagnostic(String title, String detail) {
@@ -122,6 +217,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        try { unregisterReceiver(updateReceiver); } catch (Exception ignored) {}
         if (webView != null) { webView.loadUrl("about:blank"); webView.destroy(); webView = null; }
         super.onDestroy();
     }
