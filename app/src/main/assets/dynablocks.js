@@ -19,11 +19,11 @@
  let category="Motion",side="Left",blocks=[],projectName="My DynaBlocks Game",running=false,searchText="",gameJamEntry=false;
  let sprite={x:0,y:0,size:100,visible:true,rotation:0,say:""};
  let variables={};
- try{const saved=JSON.parse(localStorage.getItem("dwDynaBlocksProject")||"{}");if(Array.isArray(saved)){blocks=saved}else if(saved&&typeof saved==="object"){blocks=Array.isArray(saved.blocks)?saved.blocks:[];projectName=saved.name||projectName;variables=saved.variables||{}}}catch(e){}
+ try{const saved=JSON.parse(localStorage.getItem("dwDynaBlocksProject")||"{}");if(Array.isArray(saved)){blocks=saved}else if(saved&&typeof saved==="object"){blocks=Array.isArray(saved.blocks)?saved.blocks:[];projectName=saved.name||projectName;variables=saved.variables||{};gameJamEntry=!!saved.gameJamEntry}}catch(e){}
  const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  const defaults=(name)=>{const m=[...name.matchAll(/\[([^\]]*)\]|\(([^()]*)\)/g)];return m.map(x=>x[1]??x[2]??"")};
  function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
- function save(silent){try{localStorage.setItem("dwDynaBlocksProject",JSON.stringify({name:projectName,blocks,variables}));const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent=silent?"Autosaved on this device.":"Project saved on this device."}catch(err){const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent="Storage is full. Remove some blocks and try again."}}
+ function save(silent){try{localStorage.setItem("dwDynaBlocksProject",JSON.stringify({name:projectName,blocks,variables,gameJamEntry}));const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent=silent?"Autosaved on this device.":"Project saved on this device."}catch(err){const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent="Storage is full. Remove some blocks and try again."}}
  function addBlock(name){const vr=name.includes("(part)")||name.startsWith("Controller input");blocks.push({id:id(),category,name,inputs:defaults(name),side:vr&&name.includes("Controller (part)")?side:null});render();save(true)}
  function chooseCategory(cat){category=cat;const title=document.getElementById("dwBlockCategoryTitle");if(title)title.textContent=cat;render()}
  function render(){
@@ -92,7 +92,7 @@
   hideMainHubForBlocks();
   const extra=document.getElementById("hubExtra");
   extra.innerHTML='<section class="dw-blocks-home"><div class="dw-blocks-hero"><div class="eyebrow">DYNAWAVE · VISUAL GAME CREATOR</div><h2>🧱 DynaBlocks</h2><p>Connect coding blocks to build your game. Publish your creations, explore other builders and join the Game Jam.</p></div><button class="dw-home-action dw-home-create" id="dwHomeCreate">＋ Create new project <span>Start building with connected blocks</span></button><button class="dw-home-action" id="dwHomeExplore">🌍 View others\' projects <span>Explore published DynaBlocks creations</span></button><button class="dw-home-action dw-home-jam" id="dwHomeJam">🏆 Game Jam · Dyna Blocks <span>Make a game and submit it to the jam</span></button></section>';
-  document.getElementById("dwHomeCreate").onclick=()=>{blocks=[];variables={};projectName="My DynaBlocks Game";gameJamEntry=false;openProjectEditor()};
+  document.getElementById("dwHomeCreate").onclick=()=>{blocks=[];variables={};projectName="My DynaBlocks Game";gameJamEntry=false;save(true);openProjectEditor()};
   document.getElementById("dwHomeExplore").onclick=showPublishedProjects;
   document.getElementById("dwHomeJam").onclick=showGameJam;
  }
@@ -162,7 +162,7 @@
  function showGameJam(){
   hideMainHubForBlocks();const extra=document.getElementById("hubExtra");
   extra.innerHTML='<section class="dw-blocks"><div class="dw-blocks-hero"><div class="eyebrow">DYNAWAVE · GAME JAM</div><h2>🏆 Dyna Blocks Game Jam</h2><p>Build a game using DynaBlocks. Connect your blocks, finish your idea and publish it as a Game Jam entry.</p></div><div class="dw-blocks-panel"><h3>How to enter</h3><p class="dw-block-note">1. Create a new DynaBlocks project. 2. Build your connected script. 3. Publish it as a Game Jam entry. Your entry appears in the Game Jam list, not the 3D games list.</p><button id="dwJoinJam">Join with a new project</button><button class="secondary" id="dwViewJam">View Game Jam entries</button></div><div class="dw-block-footer-actions"><button id="dwJamBack">← DynaBlocks home</button></div></section>';
-  document.getElementById("dwJoinJam").onclick=()=>{blocks=[];variables={};projectName="Dyna Blocks Jam Entry";gameJamEntry=true;openProjectEditor()};
+  document.getElementById("dwJoinJam").onclick=()=>{blocks=[];variables={};projectName="Dyna Blocks Jam Entry";gameJamEntry=true;save(true);openProjectEditor()};
   document.getElementById("dwViewJam").onclick=()=>showPublishedProjects(true);
   document.getElementById("dwJamBack").onclick=openEditor;
  }
