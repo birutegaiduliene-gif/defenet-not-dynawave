@@ -23,7 +23,7 @@
  let variables={};
  try{const saved=JSON.parse(localStorage.getItem("dwDynaBlocksProject")||"{}");if(Array.isArray(saved)){blocks=saved}else if(saved&&typeof saved==="object"){blocks=Array.isArray(saved.blocks)?saved.blocks:[];projectName=saved.name||projectName;variables=saved.variables||{};gameJamEntry=!!saved.gameJamEntry}}catch(e){}
  const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
- const defaults=(name)=>{const m=[...name.matchAll(/\[([^\]]*)\]|\(([^()]*)\)/g)];return m.map(x=>x[1]??x[2]??"")};
+ const defaults=(name)=>{const m=[...name.matchAll(/\[([^\]]*)\]|\(([^()]*)\)|<([^<>]*)>/g)];return m.map(x=>x[1]??x[2]??x[3]??"")};
  function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  function save(silent){try{localStorage.setItem("dwDynaBlocksProject",JSON.stringify({name:projectName,blocks,variables,gameJamEntry}));const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent=silent?"Autosaved on this device.":"Project saved on this device."}catch(err){const e=document.getElementById("dwBlockSaveStatus");if(e)e.textContent="Storage is full. Remove some blocks and try again."}}
  function addBlock(name){const vr=name.includes("(part)")||name.startsWith("Controller input");blocks.push({id:id(),category,name,inputs:defaults(name),side:vr&&name.includes("Controller (part)")?side:null});render();save(true)}
@@ -56,43 +56,99 @@
  function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;const stage=document.getElementById("dwPreviewStage");if(stage){let svg=document.getElementById("dwPenSvg");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.id="dwPenSvg";svg.setAttribute("viewBox","0 0 600 300");svg.setAttribute("preserveAspectRatio","none");svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible";stage.insertBefore(svg,actor)}svg.replaceChildren();const w=stage.clientWidth||300,h=stage.clientHeight||185;svg.setAttribute("viewBox","0 0 "+w+" "+h);penStrokes.forEach(line=>{const p=document.createElementNS("http://www.w3.org/2000/svg","line");p.setAttribute("x1",w/2+line.x1);p.setAttribute("y1",h/2-line.y1);p.setAttribute("x2",w/2+line.x2);p.setAttribute("y2",h/2-line.y2);p.setAttribute("stroke",line.color);p.setAttribute("stroke-width",line.size);p.setAttribute("stroke-linecap","round");svg.appendChild(p)})}actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}}
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  async function runProject(){
-  if(running)return;running=true;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Running preview…";sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];stageUpdate();
+  if(running)return;
+  running=true;
+  const status=document.getElementById("dwRunStatus");
+  if(status)status.textContent="Running preview…";
+  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};
+  penStrokes=[];
+  Object.keys(variables).forEach(k=>{if(typeof variables[k]!=="number"&&typeof variables[k]!=="string")variables[k]=0});
+  stageUpdate();
+  const raw=(value)=>String(value??"").trim();
+  const number=(value,fallback=0)=>{
+   const key=raw(value).toLowerCase();
+   if(key==="x position")return sprite.x;
+   if(key==="y position")return sprite.y;
+   if(key==="direction")return sprite.rotation;
+   if(Object.prototype.hasOwnProperty.call(variables,raw(value)))return Number(variables[raw(value)])||0;
+   const parsed=Number(value);
+   return Number.isFinite(parsed)?parsed:fallback;
+  };
+  const condition=(value)=>{
+   const q=raw(value);
+   const m=q.match(/^(.+?)\s*(>=|<=|!=|=|>|<)\s*(.+)$/);
+   if(m){const a=number(m[1],NaN),b=number(m[3],NaN);if(Number.isFinite(a)&&Number.isFinite(b)){switch(m[2]){case">":return a>b;case"<":return a<b;case">=":return a>=b;case"<=":return a<=b;case"!=":return a!==b;default:return a===b}}return m[2]==="="?m[1]===m[3]:false}
+   if(q.toLowerCase()==="true")return true;
+   if(q.toLowerCase()==="false"||!q)return false;
+   if(Object.prototype.hasOwnProperty.call(variables,q))return !!variables[q];
+   return number(q,NaN)!==0&&!Number.isNaN(number(q,NaN));
+  };
+  const updateVars=()=>{
+   const panel=document.getElementById("dwVariableMonitor");
+   if(!panel)return;
+   panel.replaceChildren();
+   const entries=Object.entries(variables);
+   if(!entries.length){panel.textContent="No variables yet. Create one in the Variables category.";return}
+   entries.slice(0,12).forEach(([name,value])=>{const chip=document.createElement("span");chip.className="dw-variable-chip";chip.textContent=name+": "+String(value);panel.appendChild(chip)});
+  };
+  const moveTo=async(tx,ty,duration=0)=>{
+   const sx=sprite.x,sy=sprite.y,steps=duration?Math.max(1,Math.min(30,Math.ceil(duration/45))):1;
+   for(let step=1;step<=steps&&running;step++){
+    const t=step/steps;sprite.x=sx+(tx-sx)*t;sprite.y=sy+(ty-sy)*t;
+    if(sprite.penDown)penStrokes.push({x1:step===1?sx:sx+(tx-sx)*(step-1)/steps,y1:step===1?sy:sy+(ty-sy)*(step-1)/steps,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});
+    stageUpdate();if(steps>1)await wait(Math.max(16,duration/steps));
+   }
+  };
   try{
    for(let i=0;i<blocks.length&&running;i++){
-    const b=blocks[i],n=b.name, v=b.inputs||[];const oldX=sprite.x,oldY=sprite.y;
-    const num=(x,d=0)=>{const key=String(x).trim().toLowerCase();if(key==="x position")return sprite.x;if(key==="y position")return sprite.y;if(key==="direction")return sprite.rotation;const parsed=Number(x);return Number.isFinite(parsed)?parsed:d};
-    if(n.startsWith("move (")){const d=num(v[0],10);sprite.x+=Math.cos(sprite.rotation*Math.PI/180)*d;sprite.y+=Math.sin(sprite.rotation*Math.PI/180)*d}
-    else if(n.startsWith("turn ↻"))sprite.rotation+=num(v[0],15);
-    else if(n.startsWith("turn ↺"))sprite.rotation-=num(v[0],15);
-    else if(n.startsWith("change x by"))sprite.x+=num(v[0],10);
-    else if(n.startsWith("set x to"))sprite.x=num(v[0]);
-    else if(n.startsWith("change y by"))sprite.y+=num(v[0],10);
-    else if(n.startsWith("set y to"))sprite.y=num(v[0]);
+    const b=blocks[i],n=String(b.name||""),v=Array.isArray(b.inputs)?b.inputs:[];
+    const oldX=sprite.x,oldY=sprite.y;
+    if(n.startsWith("move (")){
+     const d=number(v[0],10),r=sprite.rotation*Math.PI/180;
+     await moveTo(sprite.x+Math.cos(r)*d,sprite.y+Math.sin(r)*d);
+    }else if(n.startsWith("turn ↻"))sprite.rotation+=number(v[0],15);
+    else if(n.startsWith("turn ↺"))sprite.rotation-=number(v[0],15);
+    else if(n.startsWith("point in direction"))sprite.rotation=number(v[0],90);
+    else if(n.startsWith("change x by"))sprite.x+=number(v[0],10);
+    else if(n.startsWith("set x to"))sprite.x=number(v[0]);
+    else if(n.startsWith("change y by"))sprite.y+=number(v[0],10);
+    else if(n.startsWith("set y to"))sprite.y=number(v[0]);
+    else if(n.startsWith("go to x:")){sprite.x=number(v[0]);sprite.y=number(v[1])}
+    else if(n.startsWith("go to [")){if(String(v[0]).toLowerCase().includes("random")){sprite.x=(Math.random()-.5)*220;sprite.y=(Math.random()-.5)*100}else{sprite.x=0;sprite.y=0}}
+    else if(n.startsWith("glide (")&&n.includes("x:"))await moveTo(number(v[1]),number(v[2]),Math.max(0,number(v[0],1))*1000);
+    else if(n.startsWith("glide (")){const d=Math.max(0,number(v[0],1))*1000;await moveTo((Math.random()-.5)*220,(Math.random()-.5)*100,d)}
+    else if(n==="if on edge, bounce"){const stage=document.getElementById("dwPreviewStage"),w=stage?.clientWidth||320,h=stage?.clientHeight||185;if(sprite.x>w/2-24||sprite.x<-(w/2-24)){sprite.rotation=180-sprite.rotation;sprite.x=Math.max(-w/2+24,Math.min(w/2-24,sprite.x))}if(sprite.y>h/2-24||sprite.y<-(h/2-24)){sprite.rotation=-sprite.rotation;sprite.y=Math.max(-h/2+24,Math.min(h/2-24,sprite.y))}}
     else if(n==="pen down")sprite.penDown=true;
     else if(n==="pen up")sprite.penDown=false;
     else if(n==="erase all")penStrokes=[];
     else if(n.startsWith("set pen color to"))sprite.penColor=/^#[0-9a-f]{6}$/i.test(v[0])?v[0]:"#ff0000";
-    else if(n.startsWith("set pen size to"))sprite.penSize=Math.max(1,Math.min(30,num(v[0],3)));
-    else if(n.startsWith("change pen size by"))sprite.penSize=Math.max(1,Math.min(30,sprite.penSize+num(v[0],1)));
+    else if(n.startsWith("set pen size to"))sprite.penSize=Math.max(1,Math.min(30,number(v[0],3)));
+    else if(n.startsWith("change pen size by"))sprite.penSize=Math.max(1,Math.min(30,sprite.penSize+number(v[0],1)));
     else if(n==="show")sprite.visible=true;
     else if(n==="hide")sprite.visible=false;
-    else if(n.startsWith("change size by"))sprite.size+=num(v[0],10);
-    else if(n.startsWith("set size to"))sprite.size=num(v[0],100);
-    else if(n.startsWith("say [")||n.startsWith("think ["))sprite.say=v[0]||"";
-    else if(n.startsWith("wait ("))await wait(Math.max(0,Math.min(10,num(v[0],1)))*1000);
-    if(sprite.penDown&&(sprite.x!==oldX||sprite.y!==oldY))penStrokes.push({x1:oldX,y1:oldY,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});stageUpdate();await wait(180);
+    else if(n.startsWith("change size by"))sprite.size=Math.max(10,Math.min(300,sprite.size+number(v[0],10)));
+    else if(n.startsWith("set size to"))sprite.size=Math.max(10,Math.min(300,number(v[0],100)));
+    else if(n.startsWith("say [")||n.startsWith("think [")){sprite.say=raw(v[0]);}
+    else if(n.startsWith("set [")&&n.includes(" to (")){variables[raw(v[0])]=number(v[1]);updateVars()}
+    else if(n.startsWith("change [")&&n.includes(" by (")){variables[raw(v[0])]=(number(variables[raw(v[0])],0)+number(v[1],1));updateVars()}
+    else if(n.startsWith("wait ("))await wait(Math.max(0,Math.min(10,number(v[0],1)))*1000);
+    else if(n==="reset timer"){}
+    if(sprite.penDown&&(sprite.x!==oldX||sprite.y!==oldY)&&!n.startsWith("move ("))penStrokes.push({x1:oldX,y1:oldY,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});
+    stageUpdate();updateVars();
+    await wait(100);
    }
-   if(status&&running)status.textContent="Preview finished. Add more blocks or run again.";
-  }catch(e){if(status)status.textContent="Preview stopped safely."}
+   if(status&&running)status.textContent="Preview finished · "+blocks.length+" blocks checked.";
+  }catch(e){if(status)status.textContent="Preview stopped safely. Check the block inputs.";console.error("[DynaBlocks preview]",e)}
   running=false;
+  updateVars();
  }
 
  function openPreview(){
   if(!blocks.length){const status=document.getElementById("dwBlockSaveStatus");if(status)status.textContent="Add blocks first, then press the green flag.";return}
   running=false;
   const extra=document.getElementById("hubExtra");
-  extra.innerHTML='<section class="dw-blocks"><div class="dw-blocks-hero"><div class="eyebrow">DYNABLOCKS · LIVE TEST</div><h2>▶ Game Preview</h2><p>Your connected blocks are running here. Press the green flag to restart or stop to pause.</p></div><div class="dw-stage-panel"><div class="dw-stage-top"><b>GAME STAGE</b><span id="dwRunStatus">Ready</span></div><div class="dw-stage" id="dwPreviewStage"><div class="dw-stage-grid"></div><div class="dw-stage-actor" id="dwStageActor">D</div><div class="dw-stage-bubble" id="dwStageBubble" hidden></div></div><div class="dw-stage-actions"><button id="dwPreviewFlag" style="background:#20c65a;color:#082313;font-weight:900">🚩 Green Flag</button><button id="dwPreviewStop" style="background:#b83242;color:#fff">■ Stop</button><button id="dwBackToEditor" class="secondary">← Editor</button></div></div><p class="dw-block-note">Preview runs the supported blocks in your connected script. Your project stays saved in the editor.</p></section>';
-  const style=document.createElement("style");style.textContent=".dw-stage{position:relative;display:block!important;touch-action:manipulation}.dw-stage-actor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .16s linear}.dw-stage-bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;white-space:normal}.dw-stage-actions button{min-height:44px}";document.head.appendChild(style);
+  extra.innerHTML='<section class="dw-blocks"><div class="dw-blocks-hero"><div class="eyebrow">DYNABLOCKS · LIVE TEST</div><h2>▶ Game Preview</h2><p>Your connected blocks are running here. Press the green flag to restart or stop to pause.</p></div><div class="dw-stage-panel"><div class="dw-stage-top"><b>GAME STAGE</b><span id="dwRunStatus">Ready</span></div><div class="dw-stage" id="dwPreviewStage"><div class="dw-stage-grid"></div><div class="dw-stage-actor" id="dwStageActor">D</div><div class="dw-stage-bubble" id="dwStageBubble" hidden></div></div><div class="dw-variable-monitor-wrap"><b>VARIABLES</b><div id="dwVariableMonitor" class="dw-variable-monitor">No variables yet.</div></div><div class="dw-stage-actions"><button id="dwPreviewFlag" style="background:#20c65a;color:#082313;font-weight:900">🚩 Green Flag</button><button id="dwPreviewStop" style="background:#b83242;color:#fff">■ Stop</button><button id="dwBackToEditor" class="secondary">← Editor</button></div></div><p class="dw-block-note">Preview runs the supported blocks in your connected script. Your project stays saved in the editor.</p></section>';
+  const style=document.createElement("style");style.textContent=".dw-stage{position:relative;display:block!important;touch-action:manipulation;aspect-ratio:16/9;height:auto;min-height:190px;max-height:360px;background-color:#83cce8;background-image:linear-gradient(180deg,#83cce8 0%,#d6f1ef 70%,#7ac47b 70%,#4c9d63 100%)}.dw-stage-actor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:transform .1s linear;z-index:3}.dw-stage-bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:5;white-space:normal}.dw-stage-actions button{min-height:44px}.dw-variable-monitor-wrap{margin-top:10px;padding:10px;border:1px solid var(--dw-line);border-radius:11px;background:var(--dw-tile)}.dw-variable-monitor-wrap>b{font-size:9px;letter-spacing:1px;color:var(--dw-muted)}.dw-variable-monitor{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:11px;color:var(--dw-text)}.dw-variable-chip{padding:5px 8px;border-radius:7px;background:#1a493e;color:#a8f4d0;font-weight:700}";document.head.appendChild(style);
   document.getElementById("dwPreviewFlag").onclick=()=>runProject();
   document.getElementById("dwPreviewStop").onclick=()=>{running=false;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Stopped";};
   document.getElementById("dwBackToEditor").onclick=()=>{running=false;openProjectEditor()};
