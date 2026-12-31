@@ -20,7 +20,15 @@ const rooms = new Map();
 const playerRoom = new Map();
 const MAX_PLAYERS_PER_ROOM = 20;
 const MAX_CHAT_HISTORY = 40;
-const ALLOWED_GAMES = new Set(['fps', 'sandbox']);
+const ALLOWED_GAMES = new Set(['fps', 'sandbox', 'gamejam']);
+const GAME_JAM_MIN_VERSION = '1.0.5';
+function versionAtLeast(version, minimum) {
+  const a = String(version || '').split('.').map(n => Number.parseInt(n, 10));
+  const b = minimum.split('.').map(n => Number.parseInt(n, 10));
+  if (a.length !== 3 || a.some(n => !Number.isInteger(n) || n < 0)) return false;
+  for (let i = 0; i < 3; i++) { const x = a[i] || 0, y = b[i] || 0; if (x > y) return true; if (x < y) return false; }
+  return true;
+}
 const MASKS = ['####', '××××', '****'];
 const BAD_WORDS = /\b(?:fuck(?:ing|ed|er|ers)?|shit(?:ty|ting)?|bitch(?:es)?|asshole|bastard|damn|crap)\b/gi;
 
@@ -141,6 +149,10 @@ io.on('connection', socket => {
     const requestedGame = cleanText(data && data.gameId, 20).toLowerCase();
     if (!ALLOWED_GAMES.has(requestedGame)) {
       socket.emit('game:error', 'That game mode is not available.');
+      return;
+    }
+    if (requestedGame === 'gamejam' && !versionAtLeast(data && data.appVersion, GAME_JAM_MIN_VERSION)) {
+      socket.emit('game:error', 'Update DYNAWAVE to version ' + GAME_JAM_MIN_VERSION + ' or newer to join Game Jam.');
       return;
     }
 
