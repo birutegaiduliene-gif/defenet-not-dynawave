@@ -134,7 +134,7 @@ public class MainActivity extends Activity {
             registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
         }
         webView.loadUrl("file:///android_asset/index.html");
-        checkForPublicUpdate();
+        checkForPublicUpdate(false);
     }
 
 
@@ -146,7 +146,7 @@ public class MainActivity extends Activity {
         } catch (Exception e) { return 0; }
     }
 
-    private void checkForPublicUpdate() {
+    private void checkForPublicUpdate(boolean manual) {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
@@ -165,8 +165,11 @@ public class MainActivity extends Activity {
                 if ("public".equals(manifest.optString("channel", "public")) &&
                     latestCode > installedVersionCode() && apkUrl.startsWith("https://")) {
                     runOnUiThread(() -> downloadPublicUpdate(apkUrl, latestName));
+                } else if (manual) {
+                    notifyUpdateCheck(latestCode > 0 ? "DYNAWAVE is already up to date." : "Could not read the public update version.");
                 }
             } catch (Exception ignored) {
+                if (manual) notifyUpdateCheck("Update check failed. Check your internet connection and try again.");
                 // Update checks are optional; offline users can continue using DYNAWAVE.
             } finally {
                 if (connection != null) connection.disconnect();
@@ -184,9 +187,17 @@ public class MainActivity extends Activity {
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "DYNAWAVE-update.apk");
             pendingDownloadId = manager.enqueue(request);
+            notifyUpdateCheck("New update found. Download started automatically.");
         } catch (Exception e) {
+            notifyUpdateCheck("Could not start the update download.");
             showDiagnostic("DYNAWAVE update failed", e.getMessage() == null ? "Could not start download." : e.getMessage());
         }
+    }
+
+    private void notifyUpdateCheck(String message) {
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript("if(window.dwUpdateCheckResult)window.dwUpdateCheckResult(" + JSONObject.quote(message) + ")", null);
+        });
     }
 
     private void showDiagnostic(String title, String detail) {
@@ -198,6 +209,7 @@ public class MainActivity extends Activity {
     }
 
     private class OrientationBridge {
+        @JavascriptInterface public void testPublicUpdate() { checkForPublicUpdate(true); }
         @JavascriptInterface public void setOrientation(String mode) {
             runOnUiThread(() -> setRequestedOrientation("landscape".equals(mode)
                 ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
