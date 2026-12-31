@@ -379,7 +379,7 @@ input,textarea,select{font-size:16px}
 <section class="dw-published-section" id="dwPublishedDiscover"><div class="section-head"><div><div class="eyebrow">MADE WITH DYNA STUDIO</div><h2>Community creations</h2></div><p id="dwDiscoverStatus" class="note">Loading published games…</p></div><div class="experience-grid" id="dwCommunityGames"></div></section>
 <section class="quick-tools"><div class="section-head"><div><div class="eyebrow">YOUR DYNAWAVE</div><h2>Quick access</h2></div></div><div class="quick-grid"><button onclick="openAuth(true)"><span>＋</span><b>Create account</b><small>Save your progress</small></button><button onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Make it yours</small></button><button onclick="showHubTab('profile')"><span>♙</span><b>Profile</b><small>Your account</small></button><button onclick="openDwChat()"><span>💬</span><b>Chat</b><small>Talk to players</small></button></div></section>
 <div id="hubExtra" class="hub-extra hidden"></div>
-<nav class="dw-bottom-nav"><button class="active" onclick="showHubTab('home',this)"><span>⌂</span>Home</button><button onclick="showHubTab('games',this)"><span>▦</span>Games</button><button onclick="showHubTab('avatar',this)"><span>🙂</span>Avatar</button><button onclick="showHubTab('create',this)"><span>✦</span>Build</button><button onclick="showHubTab('profile',this)"><span>♙</span>Profile</button></nav>
+<nav class="dw-bottom-nav"><button class="active" onclick="showHubTab('home',this)"><span>⌂</span>Home</button><button onclick="showHubTab('games',this)"><span>▦</span>Games</button><button onclick="showHubTab('avatar',this)"><span>🙂</span>Avatar</button><button onclick="showHubTab('create',this)"><span>✦</span>Build</button><button class="dw-dynablocks-nav" onclick="openDynaBlocks()"><span>🧱</span>DynaBlocks</button><button onclick="showHubTab('profile',this)"><span>♙</span>Profile</button></nav>
 </div>
 
 <div id="dwClassicMenu" class="hidden">
@@ -949,6 +949,10 @@ button:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.25)}
  window.addEventListener('online',()=>notify('Connection restored.'));
  window.addEventListener('offline',()=>notify('You are offline. Some online features are unavailable.'));
 })();
+</script>
+
+<script>
+(function(){var loading=false,loaded=false;window.openDynaBlocks=function(){if(loaded){if(typeof window.showHubTab==='function')window.showHubTab('dynablocks');return;}if(loading)return;loading=true;var s=document.createElement('script');s.src='dynablocks.js';s.async=true;s.onload=function(){loading=false;loaded=true;if(typeof window.showHubTab==='function')window.showHubTab('dynablocks');};s.onerror=function(){loading=false;var msg='DynaBlocks could not load. DYNAWAVE home is still safe.';if(typeof window.notify==='function')window.notify(msg);else alert(msg);};document.body.appendChild(s);};})();
 </script>
 </body>
 </html>
