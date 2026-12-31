@@ -23,8 +23,8 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
     private WebView webView;
     private TextView diagnosticView;
-    private static final String GAME_URL = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/app/src/main/assets/index.html";
-    private static final String GAME_BASE = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/app/src/main/assets/";
+    private static final String GAME_URL = "https://cdn.jsdelivr.net/gh/birutegaiduliene-gif/defenet-not-dynawave@main/app/src/main/assets/index.html";
+    private static final String GAME_BASE = "https://cdn.jsdelivr.net/gh/birutegaiduliene-gif/defenet-not-dynawave@main/app/src/main/assets/";
     private static final String PUBLIC_MANIFEST = "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/updates/public/manifest.json";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
                     return;
                 }
                 String gameUrl = manifest.optString("gameUrl", GAME_URL);
-                if (!gameUrl.startsWith("https://raw.githubusercontent.com/")) {
+                if (!gameUrl.startsWith("https://cdn.jsdelivr.net/gh/")) {
                     throw new Exception("Invalid public game update URL");
                 }
                 connection = (java.net.HttpURLConnection) new java.net.URL(gameUrl + "?t=" + System.currentTimeMillis()).openConnection();
