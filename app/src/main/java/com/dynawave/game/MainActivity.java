@@ -41,11 +41,14 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                // WebView calls this for iframe navigations too. Only inspect the app's top-level document.
                 if (url == null || !url.startsWith("file:///android_asset/index.html")) return;
-                view.evaluateJavascript("(function(){var m=document.getElementById('menu');if(m){m.classList.remove('hidden');if(getComputedStyle(m).display==='none')m.style.display='block';}var r=document.getElementById('dwStartupRecovery');if(m&&m.getBoundingClientRect().height>0&&r)r.style.display='none';if(m)return 'menu height='+Math.round(m.getBoundingClientRect().height);var b=document.body;return 'URL='+location.href+' | state='+document.readyState+' | title='+document.title+' | body='+(b?b.innerText.slice(0,350):'NO BODY')+' | ids='+Array.from(document.querySelectorAll('[id]')).slice(0,25).map(x=>x.id).join(',');})()", value -> {
-                    if (value != null && !value.contains("menu height=")) showDiagnostic("DYNAWAVE startup diagnostics", value);
+                String check = "(function(){var m=document.getElementById('menu'),r=document.getElementById('dwStartupRecovery');if(m){m.classList.remove('hidden');m.style.setProperty('display','block','important');m.style.setProperty('visibility','visible','important');m.style.setProperty('opacity','1','important');}var h=m?Math.round(m.getBoundingClientRect().height):0;if(m&&h>0){if(r)r.style.display='none';return 'OK: home visible, height='+h;}var b=document.body;return 'HOME NOT VISIBLE | menu='+!!m+' | height='+h+' | ready='+document.readyState+' | title='+document.title+' | body='+(b?b.innerText.slice(0,500):'NO BODY')+' | ids='+Array.from(document.querySelectorAll('[id]')).slice(0,35).map(x=>x.id).join(',');})()";
+                view.evaluateJavascript(check, value -> {
+                    if (value != null && !value.contains("OK: home visible")) showDiagnostic("DYNAWAVE startup diagnostics", value);
                 });
+                view.postDelayed(() -> view.evaluateJavascript(check, value -> {
+                    if (value != null && !value.contains("OK: home visible")) showDiagnostic("DYNAWAVE delayed startup check", value);
+                }), 1200);
             }
 
             @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
