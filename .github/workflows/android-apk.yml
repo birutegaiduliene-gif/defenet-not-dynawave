@@ -12,10 +12,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      DYNawAVE_KEYSTORE_BASE64: ${{ secrets.DYNawAVE_KEYSTORE_BASE64 }}
-      DYNawAVE_KEYSTORE_PASSWORD: ${{ secrets.DYNawAVE_KEYSTORE_PASSWORD }}
-      DYNawAVE_KEY_ALIAS: ${{ secrets.DYNawAVE_KEY_ALIAS }}
-      DYNawAVE_KEY_PASSWORD: ${{ secrets.DYNawAVE_KEY_PASSWORD }}
+      DYNAWAVE_KEYSTORE_BASE64: ${{ secrets.DYNAWAVE_KEYSTORE_BASE64 }}
+      DYNAWAVE_KEYSTORE_PASSWORD: ${{ secrets.DYNAWAVE_KEYSTORE_PASSWORD }}
+      DYNAWAVE_KEY_ALIAS: ${{ secrets.DYNAWAVE_KEY_ALIAS }}
+      DYNAWAVE_KEY_PASSWORD: ${{ secrets.DYNAWAVE_KEY_PASSWORD }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -36,28 +36,28 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Prepare permanent release signing key
-        if: ${{ env.DYNawAVE_KEYSTORE_BASE64 != '' && env.DYNawAVE_KEYSTORE_PASSWORD != '' && env.DYNawAVE_KEY_ALIAS != '' && env.DYNawAVE_KEY_PASSWORD != '' }}
+        if: ${{ env.DYNAWAVE_KEYSTORE_BASE64 != '' && env.DYNAWAVE_KEYSTORE_PASSWORD != '' && env.DYNAWAVE_KEY_ALIAS != '' && env.DYNAWAVE_KEY_PASSWORD != '' }}
         env:
-          KEYSTORE_BASE64: ${{ env.DYNawAVE_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ env.DYNawAVE_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ env.DYNawAVE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ env.DYNawAVE_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ env.DYNAWAVE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ env.DYNAWAVE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ env.DYNAWAVE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ env.DYNAWAVE_KEY_PASSWORD }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dynawave-release.jks"
-          echo "DYNawAVE_KEYSTORE_FILE=$RUNNER_TEMP/dynawave-release.jks" >> "$GITHUB_ENV"
-          echo "DYNawAVE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "DYNawAVE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "DYNawAVE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "DYNAWAVE_KEYSTORE_FILE=$RUNNER_TEMP/dynawave-release.jks" >> "$GITHUB_ENV"
+          echo "DYNAWAVE_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "DYNAWAVE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "DYNAWAVE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
-        if: ${{ env.DYNawAVE_KEYSTORE_BASE64 != '' && env.DYNawAVE_KEYSTORE_PASSWORD != '' && env.DYNawAVE_KEY_ALIAS != '' && env.DYNawAVE_KEY_PASSWORD != '' }}
+        if: ${{ env.DYNAWAVE_KEYSTORE_BASE64 != '' && env.DYNAWAVE_KEYSTORE_PASSWORD != '' && env.DYNAWAVE_KEY_ALIAS != '' && env.DYNAWAVE_KEY_PASSWORD != '' }}
         run: |
           gradle assembleRelease
           cp app/build/outputs/apk/release/app-release.apk DYNAWAVE-Android.apk
           echo "SIGNED_RELEASE=true" >> "$GITHUB_ENV"
 
       - name: Build debug APK for testing only (no public release)
-        if: ${{ env.DYNawAVE_KEYSTORE_BASE64 == '' || env.DYNawAVE_KEYSTORE_PASSWORD == '' || env.DYNawAVE_KEY_ALIAS == '' || env.DYNawAVE_KEY_PASSWORD == '' }}
+        if: ${{ env.DYNAWAVE_KEYSTORE_BASE64 == '' || env.DYNAWAVE_KEYSTORE_PASSWORD == '' || env.DYNAWAVE_KEY_ALIAS == '' || env.DYNAWAVE_KEY_PASSWORD == '' }}
         run: |
           gradle assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk DYNAWAVE-Android.apk
@@ -82,4 +82,4 @@ jobs:
 
       - name: Explain signing setup
         if: ${{ env.SIGNED_RELEASE != 'true' }}
-        run: echo "Built a debug test artifact only. Add the four DYNawAVE_* repository secrets to enable signed public APK releases."
+        run: echo "Built a debug test artifact only. Add the four DYNAWAVE_* repository secrets to enable signed public APK releases."
