@@ -14,8 +14,8 @@ android {
         applicationId 'com.dynawave.game'
         minSdk 23
         targetSdk 35
-        versionCode 10
-        versionName '1.0.9' // Public update TEST button
+        versionCode 11
+        versionName '1.1.0'
     }
 
     signingConfigs {
