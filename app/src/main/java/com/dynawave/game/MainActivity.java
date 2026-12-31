@@ -127,21 +127,6 @@ public class MainActivity extends Activity {
     private final java.util.concurrent.atomic.AtomicBoolean updateRunning =
         new java.util.concurrent.atomic.AtomicBoolean(false);
 
-    private void loadCachedOrBundledGame() {
-        java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
-        if (cache.isFile() && cache.length() > 5000) {
-            try {
-                byte[] bytes = java.nio.file.Files.readAllBytes(cache.toPath());
-                String html = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
-                if (isValidGameHtml(html)) {
-                    webView.loadDataWithBaseURL(GAME_BASE, html, "text/html", "UTF-8", null);
-                    return;
-                }
-            } catch (Exception ignored) {}
-        }
-        webView.loadUrl("file:///android_asset/index.html");
-    }
-
     private boolean isValidGameHtml(String html) {
         if (html == null || html.length() < 5000) return false;
         String lower = html.toLowerCase(java.util.Locale.ROOT);
