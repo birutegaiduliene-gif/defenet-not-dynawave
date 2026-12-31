@@ -124,61 +124,148 @@ public class MainActivity extends Activity {
     }
 
     // The Android shell stays installed. Only the HTML game is refreshed from the public repo.
+    private final java.util.concurrent.atomic.AtomicBoolean updateRunning =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    private void loadCachedOrBundledGame() {
+        java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
+        if (cache.isFile() && cache.length() > 5000) {
+            try {
+                byte[] bytes = java.nio.file.Files.readAllBytes(cache.toPath());
+                String html = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+                if (isValidGameHtml(html)) {
+                    webView.loadDataWithBaseURL(GAME_BASE, html, "text/html", "UTF-8", null);
+                    return;
+                }
+            } catch (Exception ignored) {}
+        }
+        webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private boolean isValidGameHtml(String html) {
+        if (html == null || html.length() < 5000) return false;
+        String lower = html.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("<html") && lower.contains("</html>")
+            && lower.contains("id=\"menu\"") && lower.contains("dynawave");
+    }
+
+    // Check automatically on launch/resume, but only download when the published version changes.
     private void checkForPublicUpdate(boolean manual) {
+        if (!updateRunning.compareAndSet(false, true)) {
+            if (manual) notifyUpdateCheck("An update check is already running.");
+            return;
+        }
         new Thread(() -> {
             java.net.HttpURLConnection connection = null;
             try {
-                String manifestUrl = PUBLIC_MANIFEST + "?t=" + System.currentTimeMillis();
-                connection = (java.net.HttpURLConnection) new java.net.URL(manifestUrl).openConnection();
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(15000);
-                String manifestText = readResponse(connection);
+                java.net.URL manifestAddress = new java.net.URL(
+                    PUBLIC_MANIFEST + "?nocache=" + System.currentTimeMillis());
+                connection = (java.net.HttpURLConnection) manifestAddress.openConnection();
+                connection.setRequestProperty("Cache-Control", "no-cache, no-store");
+                connection.setRequestProperty("Pragma", "no-cache");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+                String manifestText = readHttpResponse(connection);
                 connection.disconnect();
                 connection = null;
+
                 JSONObject manifest = new JSONObject(manifestText);
                 if (!"public".equals(manifest.optString("channel", "public"))) {
                     if (manual) notifyUpdateCheck("No public game update is available.");
                     return;
                 }
-                String gameUrl = manifest.optString("gameUrl", GAME_URL);
-                if (!gameUrl.startsWith("https://cdn.jsdelivr.net/gh/")) {
-                    throw new Exception("Invalid public game update URL");
+
+                String remoteVersion = manifest.optString("gameVersion", "").trim();
+                String gameUrl = manifest.optString("gameUrl", "").trim();
+                if (remoteVersion.isEmpty()) throw new Exception("Manifest is missing gameVersion.");
+                if (!gameUrl.startsWith("https://raw.githubusercontent.com/")) {
+                    throw new Exception("Manifest gameUrl must use raw.githubusercontent.com.");
                 }
-                connection = (java.net.HttpURLConnection) new java.net.URL(gameUrl + "?t=" + System.currentTimeMillis()).openConnection();
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(20000);
-                notifyUpdateProgress(0, "Downloading game update…", true);
-                String html = readResponseWithProgress(connection);
-                if (html.length() < 5000 || !html.toLowerCase().contains("<html")) {
-                    throw new Exception("Downloaded game file is incomplete");
-                }
-                notifyUpdateProgress(100, "Applying game update…", true);
+
                 java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
-                try (java.io.FileOutputStream out = new java.io.FileOutputStream(cache)) {
-                    out.write(html.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                java.io.File versionFile = new java.io.File(getFilesDir(), "dynawave-game-version.txt");
+                String installedVersion = "";
+                if (versionFile.isFile()) {
+                    installedVersion = new String(java.nio.file.Files.readAllBytes(versionFile.toPath()),
+                        java.nio.charset.StandardCharsets.UTF_8).trim();
                 }
+
+                if (remoteVersion.equals(installedVersion) && cache.isFile() && cache.length() > 5000) {
+                    if (manual) notifyUpdateCheck("You're already on game version " + remoteVersion + ".");
+                    return;
+                }
+
+                notifyUpdateProgress(0, "Downloading game " + remoteVersion + "…", true);
+                String freshUrl = gameUrl + (gameUrl.contains("?") ? "&" : "?")
+                    + "nocache=" + System.currentTimeMillis();
+                connection = (java.net.HttpURLConnection) new java.net.URL(freshUrl).openConnection();
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("Cache-Control", "no-cache, no-store");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(30000);
+                String html = readResponseWithProgress(connection);
+                connection.disconnect();
+                connection = null;
+
+                if (!isValidGameHtml(html)) {
+                    throw new Exception("The server returned an incomplete or invalid game HTML file.");
+                }
+
+                // Write to a temporary file first. The last working game is kept if anything fails.
+                java.io.File temp = new java.io.File(getFilesDir(), "dynawave-game.html.tmp");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(temp)) {
+                    out.write(html.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    out.getFD().sync();
+                }
+                if (!temp.renameTo(cache)) {
+                    if (cache.exists() && !cache.delete()) throw new Exception("Could not replace the cached game.");
+                    if (!temp.renameTo(cache)) throw new Exception("Could not save the downloaded game.");
+                }
+
+                java.io.File versionTemp = new java.io.File(getFilesDir(), "dynawave-game-version.tmp");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(versionTemp)) {
+                    out.write(remoteVersion.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    out.getFD().sync();
+                }
+                java.io.File versionFileFinal = new java.io.File(getFilesDir(), "dynawave-game-version.txt");
+                if (!versionTemp.renameTo(versionFileFinal)) {
+                    if (versionFileFinal.exists()) versionFileFinal.delete();
+                    if (!versionTemp.renameTo(versionFileFinal)) throw new Exception("Game saved, but version marker could not be saved.");
+                }
+
                 final String updatedHtml = html;
-                final String gameVersion = manifest.optString("gameVersion", "latest");
                 runOnUiThread(() -> {
                     if (webView != null) {
                         webView.loadDataWithBaseURL(GAME_BASE, updatedHtml, "text/html", "UTF-8", null);
-                        notifyUpdateProgress(100, "Game updated · APK unchanged", true);
-                        webView.postDelayed(() -> notifyUpdateProgress(100, "", false), 1800);
-                        if (manual) notifyUpdateCheck("Game updated to " + gameVersion + ". APK unchanged.");
+                        notifyUpdateProgress(100, "Game " + remoteVersion + " updated · APK unchanged", true);
+                        webView.postDelayed(() -> notifyUpdateProgress(100, "", false), 2200);
+                        if (manual) notifyUpdateCheck("Updated to game version " + remoteVersion + ". APK unchanged.");
                     }
                 });
             } catch (Exception e) {
-                notifyUpdateProgress(0, "Update failed · installed game unchanged", true);
-                webView.postDelayed(() -> notifyUpdateProgress(0, "", false), 2600);
-                if (manual) notifyUpdateCheck("Game update failed. Your installed game is unchanged.");
-                // The bundled game remains available offline.
+                String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                if (reason.length() > 180) reason = reason.substring(0, 180);
+                final String visibleReason = reason;
+                notifyUpdateProgress(0, "Update failed: " + visibleReason, true);
+                if (webView != null) webView.postDelayed(() -> notifyUpdateProgress(0, "", false), 6000);
+                if (manual) notifyUpdateCheck("Update failed: " + visibleReason);
+                android.util.Log.e("DYNAWAVE_UPDATER", "Public game update failed", e);
             } finally {
                 if (connection != null) connection.disconnect();
+                updateRunning.set(false);
             }
-        }).start();
+        }, "DynawaveGameUpdater").start();
+    }
+
+    private String readHttpResponse(java.net.HttpURLConnection connection) throws Exception {
+        int status = connection.getResponseCode();
+        if (status < 200 || status >= 300) throw new Exception("Manifest server returned HTTP " + status + ".");
+        return readResponse(connection);
     }
 
     private String readResponse(java.net.HttpURLConnection connection) throws Exception {
+        int status = connection.getResponseCode();
+        if (status < 200 || status >= 300) throw new Exception("Game server returned HTTP " + status + ".");
         try (java.io.InputStream in = connection.getInputStream();
              java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
             byte[] buffer = new byte[8192];
@@ -189,6 +276,8 @@ public class MainActivity extends Activity {
     }
 
     private String readResponseWithProgress(java.net.HttpURLConnection connection) throws Exception {
+        int status = connection.getResponseCode();
+        if (status < 200 || status >= 300) throw new Exception("Game server returned HTTP " + status + ".");
         int total = connection.getContentLength();
         int received = 0;
         int lastPercent = -1;
