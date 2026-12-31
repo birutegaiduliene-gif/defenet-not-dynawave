@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
                 String apkUrl = manifest.optString("apkUrl", "");
                 if ("public".equals(manifest.optString("channel", "public")) &&
                     latestCode > installedVersionCode() && apkUrl.startsWith("https://")) {
-                    runOnUiThread(() -> showUpdateDialog(latestName, apkUrl));
+                    runOnUiThread(() -> downloadPublicUpdate(apkUrl, latestName));
                 }
             } catch (Exception ignored) {
                 // Update checks are optional; offline users can continue using DYNAWAVE.
@@ -172,15 +172,6 @@ public class MainActivity extends Activity {
                 if (connection != null) connection.disconnect();
             }
         }).start();
-    }
-
-    private void showUpdateDialog(String versionName, String apkUrl) {
-        new AlertDialog.Builder(this)
-            .setTitle("DYNAWAVE update available")
-            .setMessage("Version " + versionName + " is ready. Download the public update now?")
-            .setNegativeButton("Later", (dialog, which) -> {})
-            .setPositiveButton("Download update", (dialog, which) -> downloadPublicUpdate(apkUrl, versionName))
-            .show();
     }
 
     private void downloadPublicUpdate(String apkUrl, String versionName) {
