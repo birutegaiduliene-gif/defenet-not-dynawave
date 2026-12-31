@@ -163,8 +163,9 @@ public class MainActivity extends Activity {
                 String remoteVersion = manifest.optString("gameVersion", "").trim();
                 String gameUrl = manifest.optString("gameUrl", "").trim();
                 if (remoteVersion.isEmpty()) throw new Exception("Manifest is missing gameVersion.");
-                if (!gameUrl.startsWith("https://raw.githubusercontent.com/")) {
-                    throw new Exception("Manifest gameUrl must use raw.githubusercontent.com.");
+                if (!(gameUrl.startsWith("https://raw.githubusercontent.com/")
+                    || gameUrl.startsWith("https://cdn.jsdelivr.net/gh/"))) {
+                    throw new Exception("Manifest gameUrl must use an approved public game host.");
                 }
 
                 java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
