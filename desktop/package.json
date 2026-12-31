@@ -1,6 +1,6 @@
 {
   "name": "dynawave-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DYNAWAVE desktop app",
   "main": "main.js",
   "private": true,
@@ -12,6 +12,9 @@
   "devDependencies": {
     "electron": "^34.0.0",
     "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "build": {
     "appId": "com.dynawave.desktop",
@@ -30,6 +33,14 @@
         "filter": [
           "**/*"
         ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "birutegaiduliene-gif",
+        "repo": "defenet-not-dynawave",
+        "releaseType": "release"
       }
     ],
     "win": {
@@ -62,4 +73,4 @@
       "category": "Game"
     }
   }
-}
+}\n
