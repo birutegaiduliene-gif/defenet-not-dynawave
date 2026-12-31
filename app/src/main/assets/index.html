@@ -1082,13 +1082,13 @@ html,body{min-height:100%;background:#090e18!important;color:#f5f8ff!important}#
    menu.style.setProperty('position','relative','important');
    menu.style.setProperty('z-index','2','important');
   }
-  if(panel)panel.style.display='none';
-  if(menu&&menu.children.length){
-   var msg=document.getElementById('dwStartupRecoveryMessage');
-   if(msg)msg.textContent='Home screen restored.';
+  if(menu){
+   // The home markup is bundled in this document. Do not reject it based on
+   // children.length: WebView can report a transient/empty child list while parsing.
+   if(panel)panel.style.display='none';
    return;
   }
-  if(panel){panel.style.display='grid';var msg=document.getElementById('dwStartupRecoveryMessage');if(msg)msg.textContent='DYNAWAVE could not find its home screen content. Tap reload to try again.';}
+  if(panel){panel.style.display='grid';var msg=document.getElementById('dwStartupRecoveryMessage');if(msg)msg.textContent='DYNAWAVE home element is missing. Tap reload to try again.';}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(recover,500)});else setTimeout(recover,500);
  window.addEventListener('error',function(e){if(e&&e.message){var p=document.getElementById('dwStartupRecoveryMessage');if(p)p.textContent='Startup error: '+String(e.message).slice(0,120);}});
