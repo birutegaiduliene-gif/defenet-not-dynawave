@@ -51,7 +51,7 @@
   const vr=document.getElementById("dwControllerSideOptions");if(vr)vr.style.display=category==="VR Extension"?"grid":"none";
   const n=document.getElementById("dwPaletteCount");if(n)n.textContent=names.length+" blocks";
  }
- function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;actor.style.transform="translate("+sprite.x+"px,"+(-sprite.y)+"px) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}}
+ function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}}
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  async function runProject(){
   if(running)return;running=true;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Running preview…";sprite={x:0,y:0,size:100,visible:true,rotation:0,say:""};stageUpdate();
