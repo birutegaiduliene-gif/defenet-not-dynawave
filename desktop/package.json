@@ -5,9 +5,9 @@
   "main": "main.js",
   "private": true,
   "scripts": {
-    "dist:win": "electron-builder --win nsis --x64",
-    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
-    "dist:linux": "electron-builder --linux AppImage --x64"
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "dist:linux": "electron-builder --linux AppImage"
   },
   "devDependencies": {
     "electron": "^34.0.0",
@@ -30,9 +30,7 @@
       {
         "from": "../app/src/main/assets",
         "to": "app",
-        "filter": [
-          "**/*"
-        ]
+        "filter": ["**/*"]
       }
     ],
     "publish": [
@@ -44,9 +42,7 @@
       }
     ],
     "win": {
-      "target": [
-        "nsis"
-      ],
+      "target": ["nsis"],
       "artifactName": "DYNAWAVE-Setup-${version}.${ext}",
       "requestedExecutionLevel": "asInvoker"
     },
@@ -60,17 +56,13 @@
       "deleteAppDataOnUninstall": false
     },
     "mac": {
-      "target": [
-        "dmg"
-      ],
+      "target": ["dmg", "zip"],
       "artifactName": "DYNAWAVE-${version}-mac-${arch}.${ext}"
     },
     "linux": {
-      "target": [
-        "AppImage"
-      ],
+      "target": ["AppImage"],
       "artifactName": "DYNAWAVE-${version}-linux-${arch}.${ext}",
       "category": "Game"
     }
   }
-}\n
+}
