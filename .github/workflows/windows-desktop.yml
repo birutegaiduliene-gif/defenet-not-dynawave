@@ -8,6 +8,7 @@ on:
       - 'desktop/**'
       - 'app/src/main/assets/index.html'
       - '.github/workflows/windows-desktop.yml'
+      - '.github/workflows/desktop-platforms.yml'
 
 permissions:
   contents: write
