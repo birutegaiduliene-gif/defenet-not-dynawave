@@ -60,7 +60,7 @@
   try{
    for(let i=0;i<blocks.length&&running;i++){
     const b=blocks[i],n=b.name, v=b.inputs||[];const oldX=sprite.x,oldY=sprite.y;
-    const num=(x,d=0)=>Number(x)||d;
+    const num=(x,d=0)=>{const key=String(x).trim().toLowerCase();if(key==="x position")return sprite.x;if(key==="y position")return sprite.y;if(key==="direction")return sprite.rotation;const parsed=Number(x);return Number.isFinite(parsed)?parsed:d};
     if(n.startsWith("move (")){const d=num(v[0],10);sprite.x+=Math.cos(sprite.rotation*Math.PI/180)*d;sprite.y+=Math.sin(sprite.rotation*Math.PI/180)*d}
     else if(n.startsWith("turn ↻"))sprite.rotation+=num(v[0],15);
     else if(n.startsWith("turn ↺"))sprite.rotation-=num(v[0],15);
