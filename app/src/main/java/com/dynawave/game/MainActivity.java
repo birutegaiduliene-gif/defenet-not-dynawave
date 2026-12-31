@@ -43,8 +43,8 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 // WebView calls this for iframe navigations too. Only inspect the app's top-level document.
                 if (url == null || !url.startsWith("file:///android_asset/index.html")) return;
-                view.evaluateJavascript("(function(){var m=document.getElementById('menu');if(m){m.classList.remove('hidden');if(getComputedStyle(m).display==='none')m.style.display='block';}var r=document.getElementById('dwStartupRecovery');if(m&&m.getBoundingClientRect().height>0&&r)r.style.display='none';return m?('menu height='+Math.round(m.getBoundingClientRect().height)):'main document has no menu element';})()", value -> {
-                    if (value != null && value.contains("no menu element")) showDiagnostic("DYNAWAVE startup check", value);
+                view.evaluateJavascript("(function(){var m=document.getElementById('menu');if(m){m.classList.remove('hidden');if(getComputedStyle(m).display==='none')m.style.display='block';}var r=document.getElementById('dwStartupRecovery');if(m&&m.getBoundingClientRect().height>0&&r)r.style.display='none';if(m)return 'menu height='+Math.round(m.getBoundingClientRect().height);var b=document.body;return 'URL='+location.href+' | state='+document.readyState+' | title='+document.title+' | body='+(b?b.innerText.slice(0,350):'NO BODY')+' | ids='+Array.from(document.querySelectorAll('[id]')).slice(0,25).map(x=>x.id).join(',');})()", value -> {
+                    if (value != null && !value.contains('menu height=')) showDiagnostic("DYNAWAVE startup diagnostics", value);
                 });
             }
 
