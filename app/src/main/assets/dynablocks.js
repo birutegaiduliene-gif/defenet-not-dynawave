@@ -4,7 +4,7 @@
 (function(){
  const originalShowHubTab=window.showHubTab;
  const catalog={
-  "Motion": ["move (10) steps","turn ↻ (15) degrees","turn ↺ (15) degrees","go to [random position]","go to x: (0) y: (0)","glide (1) secs to [random position]","glide (1) secs to x: (0) y: (0)","point in direction (90)","point towards [mouse-pointer]","change x by (10)","set x to (0)","change y by (10)","set y to (0)","if on edge, bounce","set rotation style [left-right]","x position","y position","direction"],
+  "Motion": ["move (10) steps","turn ↻ (15) degrees","turn ↺ (15) degrees","go to [random position]","go to x: (0) y: (0) z: (0)","glide (1) secs to [random position]","glide (1) secs to x: (0) y: (0) z: (0)","point in direction (90)","point towards [mouse-pointer]","change x by (10)","set x to (0)","change y by (10)","set y to (0)","change z by (10)","set z to (0)","if on edge, bounce","set rotation style [left-right]","x position","y position","z position","direction"],
   "Looks": ["say [Hello!] for (2) seconds","say [Hello!]","think [Hmm...] for (2) seconds","think [Hmm...]","switch costume to [costume1]","next costume","switch backdrop to [backdrop1]","next backdrop","change size by (10)","set size to (100)%","change [color] effect by (25)","set [color] effect to (0)","clear graphic effects","show","hide","go to [front] layer","go [forward] (1) layers","change [fisheye] effect by (25)","set [fisheye] effect to (0)","costume [number]","backdrop [name]","size"],
   "Sound": ["play sound [Meow] until done","start sound [Meow]","stop all sounds","change volume by (-10)","set volume to (100)%","change [pitch] effect by (10)","set [pitch] effect to (0)","clear sound effects","set [pan] effect to (0)","change [pan] effect by (10)","volume"],
   "Events": ["when ⚑ clicked","when [space] key pressed","when this sprite clicked","when backdrop switches to [backdrop1]","when [loudness] > (10)","when I receive [message1]","broadcast [message1]","broadcast [message1] and wait","when I start as a clone"],
@@ -18,7 +18,7 @@
  };
  const colors={"Motion":"#4c97ff","Looks":"#9966ff","Sound":"#cf63cf","Events":"#ffbf00","Control":"#ffab19","Sensing":"#4cbfe6","Operators":"#59c059","Variables":"#ff8c1a","My Blocks":"#ff6680","Pen":"#22a06b","VR Extension":"#20a9c8"};
  let category="Motion",side="Left",blocks=[],projectName="My DynaBlocks Game",running=false,searchText="",gameJamEntry=false;
- let sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};
+ let sprite={x:0,y:0,z:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};
  let penStrokes=[];
  let variables={};
  try{const saved=JSON.parse(localStorage.getItem("dwDynaBlocksProject")||"{}");if(Array.isArray(saved)){blocks=saved}else if(saved&&typeof saved==="object"){blocks=Array.isArray(saved.blocks)?saved.blocks:[];projectName=saved.name||projectName;variables=saved.variables||{};gameJamEntry=!!saved.gameJamEntry}}catch(e){}
@@ -66,16 +66,42 @@
   const vr=document.getElementById("dwControllerSideOptions");if(vr)vr.style.display=category==="VR Extension"?"grid":"none";
   const n=document.getElementById("dwPaletteCount");if(n)n.textContent=names.length+" blocks";
  }
- function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;const stage=document.getElementById("dwPreviewStage");if(stage){let svg=document.getElementById("dwPenSvg");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.id="dwPenSvg";svg.setAttribute("viewBox","0 0 600 300");svg.setAttribute("preserveAspectRatio","none");svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible";stage.insertBefore(svg,actor)}svg.replaceChildren();const w=stage.clientWidth||300,h=stage.clientHeight||185;svg.setAttribute("viewBox","0 0 "+w+" "+h);penStrokes.forEach(line=>{const p=document.createElementNS("http://www.w3.org/2000/svg","line");p.setAttribute("x1",w/2+line.x1);p.setAttribute("y1",h/2-line.y1);p.setAttribute("x2",w/2+line.x2);p.setAttribute("y2",h/2-line.y2);p.setAttribute("stroke",line.color);p.setAttribute("stroke-width",line.size);p.setAttribute("stroke-linecap","round");svg.appendChild(p)})}actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}const sx=document.getElementById("dwSpriteX"),sy=document.getElementById("dwSpriteY"),ss=document.getElementById("dwSpriteSize");if(sx)sx.textContent=Math.round(sprite.x);if(sy)sy.textContent=Math.round(sprite.y);if(ss)ss.textContent=Math.round(sprite.size)}
+ let db3d=null,db3dResize=null;
+ function ensure3DStage(stage){
+  if(db3d||!window.THREE||!stage)return;
+  try{
+   const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0xeaf5ff);
+   const camera=new T.PerspectiveCamera(42,1,.1,100);camera.position.set(7,5.5,8);camera.lookAt(0,0,0);
+   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:"low-power"});
+   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(stage.clientWidth||320,stage.clientHeight||220);
+   renderer.domElement.id="dw3DStageCanvas";renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;touch-action:pan-y";stage.appendChild(renderer.domElement);
+   scene.add(new T.HemisphereLight(0xffffff,0x65758b,2));const light=new T.DirectionalLight(0xffffff,2.1);light.position.set(5,9,7);scene.add(light);
+   const grid=new T.GridHelper(12,12,0x536b88,0xb7c7d8);grid.position.y=-1.05;scene.add(grid);
+   const axes=new T.AxesHelper(3.2);axes.position.set(-3,-1.03,-3);scene.add(axes);
+   const floor=new T.Mesh(new T.PlaneGeometry(12,12),new T.MeshStandardMaterial({color:0xdce8f2,roughness:1,side:T.DoubleSide}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.07;scene.add(floor);
+   const object=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xf5a623,roughness:.55}));scene.add(object);
+   const edges=new T.LineSegments(new T.EdgesGeometry(object.geometry),new T.LineBasicMaterial({color:0x26364f}));object.add(edges);db3d={scene,camera,renderer,object};
+   if(window.ResizeObserver){db3dResize=new ResizeObserver(()=>{if(!db3d)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.render(scene,camera)});db3dResize.observe(stage)}
+   const hint=document.createElement("div");hint.id="dw3DStageHint";hint.textContent="3D SPACE · X RED · Y GREEN · Z BLUE";hint.style.cssText="position:absolute;z-index:4;left:8px;bottom:7px;padding:5px 8px;border-radius:7px;background:#17283dcc;color:white;font:700 9px system-ui;pointer-events:none";stage.appendChild(hint);
+  }catch(error){console.warn("[DynaBlocks 3D]",error)}
+ }
+ function stageUpdate(){
+  const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble"),stage=document.getElementById("dwPreviewStage");
+  if(stage){ensure3DStage(stage);if(db3d){db3d.object.position.set(sprite.x/35,sprite.y/35,sprite.z/35);db3d.object.scale.setScalar(Math.max(.15,sprite.size/100));db3d.object.rotation.y=sprite.rotation*Math.PI/180;db3d.object.visible=sprite.visible;db3d.renderer.render(db3d.scene,db3d.camera);if(actor)actor.style.display="none"}}
+  if(actor&&!db3d){actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none"}
+  if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}
+  const sx=document.getElementById("dwSpriteX"),sy=document.getElementById("dwSpriteY"),sz=document.getElementById("dwSpriteZ"),ss=document.getElementById("dwSpriteSize");
+  if(sx)sx.textContent=Math.round(sprite.x);if(sy)sy.textContent=Math.round(sprite.y);if(sz)sz.textContent=Math.round(sprite.z);if(ss)ss.textContent=Math.round(sprite.size);
+ }
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  async function runProject(){
   if(running)return;running=true;
   const status=document.getElementById("dwRunStatus");if(status)status.textContent="Running Scratch-style script…";
-  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];
+  sprite={x:0,y:0,z:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];
   Object.keys(variables).forEach(k=>{if(typeof variables[k]!=="number"&&typeof variables[k]!=="string")variables[k]=0});
   stageUpdate();
   const raw=v=>String(v??"").trim();
-  const num=(v,d=0)=>{const k=raw(v);if(k.toLowerCase()==="x position")return sprite.x;if(k.toLowerCase()==="y position")return sprite.y;if(k.toLowerCase()==="direction")return sprite.rotation;if(Object.prototype.hasOwnProperty.call(variables,k))return Number(variables[k])||0;const n=Number(k);return Number.isFinite(n)?n:d};
+  const num=(v,d=0)=>{const k=raw(v);if(k.toLowerCase()==="x position")return sprite.x;if(k.toLowerCase()==="y position")return sprite.y;if(k.toLowerCase()==="z position")return sprite.z;if(k.toLowerCase()==="direction")return sprite.rotation;if(Object.prototype.hasOwnProperty.call(variables,k))return Number(variables[k])||0;const n=Number(k);return Number.isFinite(n)?n:d};
   const truth=v=>{const q=raw(v);if(q==="true")return true;if(q==="false"||!q)return false;const m=q.match(/^(.+?)\s*(>=|<=|!=|=|>|<)\s*(.+)$/);if(m){const a=num(m[1],NaN),b=num(m[3],NaN);switch(m[2]){case">":return a>b;case"<":return a<b;case">=":return a>=b;case"<=":return a<=b;case"!=":return a!==b;default:return a===b}}return Object.prototype.hasOwnProperty.call(variables,q)?!!variables[q]:!!num(q,0)};
   const updateVars=()=>{const p=document.getElementById("dwVariableMonitor");if(!p)return;p.replaceChildren();const entries=Object.entries(variables);if(!entries.length){p.textContent="No variables yet.";return}entries.slice(0,20).forEach(([k,v])=>{const c=document.createElement("span");c.className="dw-variable-chip";c.textContent=k+": "+v;p.appendChild(c)})};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -95,10 +121,10 @@
    else if(n.startsWith("change x by"))sprite.x+=num(v[0],10);
    else if(n.startsWith("set x to"))sprite.x=num(v[0]);
    else if(n.startsWith("change y by"))sprite.y+=num(v[0],10);
-   else if(n.startsWith("set y to"))sprite.y=num(v[0]);
-   else if(n.startsWith("go to x:")){sprite.x=num(v[0]);sprite.y=num(v[1])}
+   else if(n.startsWith("set y to"))sprite.y=num(v[0]);else if(n.startsWith("change z by"))sprite.z+=num(v[0],10);else if(n.startsWith("set z to"))sprite.z=num(v[0]);
+   else if(n.startsWith("go to x:")){sprite.x=num(v[0]);sprite.y=num(v[1]);sprite.z=num(v[2],sprite.z)}
    else if(n.startsWith("go to [")){sprite.x=String(v[0]).includes("random")?(Math.random()-.5)*220:0;sprite.y=String(v[0]).includes("random")?(Math.random()-.5)*100:0}
-   else if(n.startsWith("glide (")&&n.includes("x:"))await move(num(v[1]),num(v[2]),Math.max(0,num(v[0],1))*1000);
+   else if(n.startsWith("glide (")&&n.includes("x:")){const duration=Math.max(0,num(v[0],1))*1000;if(v.length>3){const sx=sprite.x,sy=sprite.y,sz=sprite.z,tx=num(v[1]),ty=num(v[2]),tz=num(v[3]),count=Math.max(1,Math.min(60,Math.ceil(duration/35)));for(let q=1;q<=count&&running;q++){const f=q/count;sprite.x=sx+(tx-sx)*f;sprite.y=sy+(ty-sy)*f;sprite.z=sz+(tz-sz)*f;stageUpdate();if(duration)await wait(duration/count)}}else await move(num(v[1]),num(v[2]),duration)}
    else if(n.startsWith("glide ("))await move((Math.random()-.5)*220,(Math.random()-.5)*100,Math.max(0,num(v[0],1))*1000);
    else if(n==="if on edge, bounce"){const st=document.getElementById("dwPreviewStage"),w=st?.clientWidth||320,h=st?.clientHeight||185;if(Math.abs(sprite.x)>w/2-24)sprite.rotation=180-sprite.rotation;if(Math.abs(sprite.y)>h/2-24)sprite.rotation=-sprite.rotation;sprite.x=Math.max(-w/2+24,Math.min(w/2-24,sprite.x));sprite.y=Math.max(-h/2+24,Math.min(h/2-24,sprite.y))}
    else if(n==="pen down")sprite.penDown=true;else if(n==="pen up")sprite.penDown=false;else if(n==="erase all")penStrokes=[];
@@ -127,7 +153,7 @@
   document.getElementById("dwPreviewFlag").onclick=()=>runProject();
   document.getElementById("dwPreviewStop").onclick=()=>{running=false;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Stopped";};
   document.getElementById("dwBackToEditor").onclick=()=>{running=false;openProjectEditor()};
-  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];
+  sprite={x:0,y:0,z:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];
   stageUpdate();
   runProject();
  }
@@ -151,7 +177,7 @@
  function openProjectEditor(){
   hideMainHubForBlocks();
   const extra=document.getElementById("hubExtra");
-  extra.innerHTML='<section class="dw-blocks dw-scratch-editor"><header class="dw-scratch-topbar"><div><div class="dw-scratch-brand"><span class="dw-scratch-mark">D</span><div><b>DynaBlocks</b><small>Visual game editor</small></div></div></div><div class="dw-scratch-project"><label for="dwProjectName">PROJECT</label><input id="dwProjectName" maxlength="40" placeholder="My game"></div><div class="dw-scratch-file-actions"><button id="dwSaveButton">Save</button><button id="dwExportButton">Export</button><button id="dwImportButton">Import</button><button id="dwPublishButton">Publish</button></div></header><div class="dw-scratch-stage-panel"><div class="dw-scratch-stage-head"><div><b>STAGE</b><small>480 × 360</small></div><div class="dw-scratch-stage-controls"><button id="dwGreenFlag" aria-label="Green flag">🚩</button><button id="dwStopPreview" aria-label="Stop">■</button><span id="dwRunStatus">Ready</span></div></div><div class="dw-stage" id="dwPreviewStage"><div class="dw-stage-grid"></div><div class="dw-stage-actor" id="dwStageActor">🐱</div><div class="dw-stage-bubble" id="dwStageBubble" hidden></div></div><div class="dw-scratch-sprite-info"><b>🐱 Sprite1</b><span>X <strong id="dwSpriteX">0</strong></span><span>Y <strong id="dwSpriteY">0</strong></span><span>Size <strong id="dwSpriteSize">100</strong></span><span class="dw-scratch-sprite-state">1 sprite</span></div></div><div class="dw-blocks-toolbar"><input id="dwBlockSearch" placeholder="⌕ Search blocks…" autocomplete="off"><button id="dwAddVariable">＋ Variable</button></div><div class="dw-scratch-editor-grid"><aside class="dw-scratch-categories" id="dwBlockCategories"></aside><section class="dw-scratch-palette-panel"><div class="dw-palette-heading"><div><h3 id="dwBlockCategoryTitle">Motion</h3><span id="dwPaletteCount" class="dw-block-note">Choose a block</span></div></div><div id="dwBlockPalette" class="dw-block-palette"></div><div id="dwControllerSideOptions" class="dw-controller-options"><button data-dw-controller-side="Left">◀ Left controller</button><button data-dw-controller-side="Right">Right controller ▶</button></div></section><section class="dw-scratch-script-panel"><div class="dw-workspace-title"><div><h3>Code</h3><b id="dwBlockCount">0 blocks</b></div><button id="dwClearButton" class="secondary">Clear script</button></div><div class="dw-block-workspace" id="dwBlockWorkspace"></div><p class="dw-block-note" id="dwBlockSaveStatus">Tap a block to add it. Drag blocks from the palette to the script area where supported.</p></section></div><div class="dw-block-footer-actions"><button id="dwBackToBlocks">← DynaBlocks home</button></div></section>';
+  extra.innerHTML='<section class="dw-blocks dw-scratch-editor"><header class="dw-scratch-topbar"><div><div class="dw-scratch-brand"><span class="dw-scratch-mark">D</span><div><b>DynaBlocks</b><small>Visual game editor</small></div></div></div><div class="dw-scratch-project"><label for="dwProjectName">PROJECT</label><input id="dwProjectName" maxlength="40" placeholder="My game"></div><div class="dw-scratch-file-actions"><button id="dwSaveButton">Save</button><button id="dwExportButton">Export</button><button id="dwImportButton">Import</button><button id="dwPublishButton">Publish</button></div></header><div class="dw-scratch-stage-panel"><div class="dw-scratch-stage-head"><div><b>STAGE</b><small>480 × 360</small></div><div class="dw-scratch-stage-controls"><button id="dwGreenFlag" aria-label="Green flag">🚩</button><button id="dwStopPreview" aria-label="Stop">■</button><span id="dwRunStatus">Ready</span></div></div><div class="dw-stage" id="dwPreviewStage"><div class="dw-stage-grid"></div><div class="dw-stage-actor" id="dwStageActor">🐱</div><div class="dw-stage-bubble" id="dwStageBubble" hidden></div></div><div class="dw-scratch-sprite-info"><b>🐱 Sprite1</b><span>X <strong id="dwSpriteX">0</strong></span><span>Y <strong id="dwSpriteY">0</strong></span><span>Z <strong id="dwSpriteZ">0</strong></span><span>Size <strong id="dwSpriteSize">100</strong></span><span class="dw-scratch-sprite-state">1 sprite</span></div></div><div class="dw-blocks-toolbar"><input id="dwBlockSearch" placeholder="⌕ Search blocks…" autocomplete="off"><button id="dwAddVariable">＋ Variable</button></div><div class="dw-scratch-editor-grid"><aside class="dw-scratch-categories" id="dwBlockCategories"></aside><section class="dw-scratch-palette-panel"><div class="dw-palette-heading"><div><h3 id="dwBlockCategoryTitle">Motion</h3><span id="dwPaletteCount" class="dw-block-note">Choose a block</span></div></div><div id="dwBlockPalette" class="dw-block-palette"></div><div id="dwControllerSideOptions" class="dw-controller-options"><button data-dw-controller-side="Left">◀ Left controller</button><button data-dw-controller-side="Right">Right controller ▶</button></div></section><section class="dw-scratch-script-panel"><div class="dw-workspace-title"><div><h3>Code</h3><b id="dwBlockCount">0 blocks</b></div><button id="dwClearButton" class="secondary">Clear script</button></div><div class="dw-block-workspace" id="dwBlockWorkspace"></div><p class="dw-block-note" id="dwBlockSaveStatus">Tap a block to add it. Drag blocks from the palette to the script area where supported.</p></section></div><div class="dw-block-footer-actions"><button id="dwBackToBlocks">← DynaBlocks home</button></div></section>';
   const cats=document.getElementById("dwBlockCategories");
   Object.keys(catalog).forEach(cat=>{const b=document.createElement("button");b.textContent=cat;b.className="dw-scratch-category";b.style.setProperty("--category-color",colors[cat]||"#4c97ff");b.dataset.dwBlockCategory=cat;b.onclick=()=>chooseCategory(cat);cats.appendChild(b)});
   const nameInput=document.getElementById("dwProjectName");nameInput.value=projectName;nameInput.onchange=e=>{projectName=e.target.value.trim()||"My DynaBlocks Game";save(true)};
