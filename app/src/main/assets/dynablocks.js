@@ -13,11 +13,13 @@
   "Operators": ["( ) + ( )","( ) - ( )","( ) * ( )","( ) / ( )","pick random (1) to (10)","( ) > ( )","( ) < ( )","( ) = ( )","<> and <>","<> or <>","not <>","join [hello] [world]","letter (1) of [world]","length of [world]","[ ] mod ( )","round ( )","[abs] of ( )","[floor] of ( )","[ceiling] of ( )","[sqrt] of ( )","[sin] of ( )","[cos] of ( )","[tan] of ( )","[asin] of ( )","[acos] of ( )","[atan] of ( )"],
   "Variables": ["Make a Variable","Make a List","set [my variable] to (0)","change [my variable] by (1)","show variable [my variable]","hide variable [my variable]","add [thing] to [my list]","delete (1) of [my list]","delete all of [my list]","insert [thing] at (1) of [my list]","replace item (1) of [my list] with [thing]","item (1) of [my list]","item # of [thing] in [my list]","length of [my list]","[my list] contains [thing]?","show list [my list]","hide list [my list]"],
   "My Blocks": ["Make a Block"],
+  "Pen": ["pen down","pen up","erase all","set pen color to [#ff0000]","set pen size to (3)","change pen size by (1)"],
   "VR Extension": ["LController (part) · Move","LController (part) · Joystick","RController (part) · Move","RController (part) · Joystick","Rotation (part) · Turn","Rotation (part) · Snap Turn","Rotation (part) · Smooth Turn","Control Menu (part) · Controller (part)","Controller input · Left","Controller input · Right","Controller input · Button A","Controller input · Button B","Controller input · Button X","Controller input · Button Y","Controller input · Trigger Left","Controller input · Trigger Right","Controller input · Grip Left","Controller input · Grip Right"]
  };
- const colors={"Motion":"#4c97ff","Looks":"#9966ff","Sound":"#cf63cf","Events":"#ffbf00","Control":"#ffab19","Sensing":"#4cbfe6","Operators":"#59c059","Variables":"#ff8c1a","My Blocks":"#ff6680","VR Extension":"#20a9c8"};
+ const colors={"Motion":"#4c97ff","Looks":"#9966ff","Sound":"#cf63cf","Events":"#ffbf00","Control":"#ffab19","Sensing":"#4cbfe6","Operators":"#59c059","Variables":"#ff8c1a","My Blocks":"#ff6680","Pen":"#22a06b","VR Extension":"#20a9c8"};
  let category="Motion",side="Left",blocks=[],projectName="My DynaBlocks Game",running=false,searchText="",gameJamEntry=false;
- let sprite={x:0,y:0,size:100,visible:true,rotation:0,say:""};
+ let sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};
+ let penStrokes=[];
  let variables={};
  try{const saved=JSON.parse(localStorage.getItem("dwDynaBlocksProject")||"{}");if(Array.isArray(saved)){blocks=saved}else if(saved&&typeof saved==="object"){blocks=Array.isArray(saved.blocks)?saved.blocks:[];projectName=saved.name||projectName;variables=saved.variables||{};gameJamEntry=!!saved.gameJamEntry}}catch(e){}
  const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -51,13 +53,13 @@
   const vr=document.getElementById("dwControllerSideOptions");if(vr)vr.style.display=category==="VR Extension"?"grid":"none";
   const n=document.getElementById("dwPaletteCount");if(n)n.textContent=names.length+" blocks";
  }
- function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}}
+ function stageUpdate(){const actor=document.getElementById("dwStageActor"),bubble=document.getElementById("dwStageBubble");if(!actor)return;const stage=document.getElementById("dwPreviewStage");if(stage){let svg=document.getElementById("dwPenSvg");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.id="dwPenSvg";svg.setAttribute("viewBox","0 0 600 300");svg.setAttribute("preserveAspectRatio","none");svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible";stage.insertBefore(svg,actor)}svg.replaceChildren();const w=stage.clientWidth||300,h=stage.clientHeight||185;svg.setAttribute("viewBox","0 0 "+w+" "+h);penStrokes.forEach(line=>{const p=document.createElementNS("http://www.w3.org/2000/svg","line");p.setAttribute("x1",w/2+line.x1);p.setAttribute("y1",h/2-line.y1);p.setAttribute("x2",w/2+line.x2);p.setAttribute("y2",h/2-line.y2);p.setAttribute("stroke",line.color);p.setAttribute("stroke-width",line.size);p.setAttribute("stroke-linecap","round");svg.appendChild(p)})}actor.style.transform="translate(calc(-50% + "+sprite.x+"px),calc(-50% - "+sprite.y+"px)) rotate("+sprite.rotation+"deg) scale("+(sprite.size/100)+")";actor.style.display=sprite.visible?"grid":"none";if(bubble){bubble.textContent=sprite.say;bubble.hidden=!sprite.say}}
  function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
  async function runProject(){
-  if(running)return;running=true;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Running preview…";sprite={x:0,y:0,size:100,visible:true,rotation:0,say:""};stageUpdate();
+  if(running)return;running=true;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Running preview…";sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];stageUpdate();
   try{
    for(let i=0;i<blocks.length&&running;i++){
-    const b=blocks[i],n=b.name, v=b.inputs||[];
+    const b=blocks[i],n=b.name, v=b.inputs||[];const oldX=sprite.x,oldY=sprite.y;
     const num=(x,d=0)=>Number(x)||d;
     if(n.startsWith("move (")){const d=num(v[0],10);sprite.x+=Math.cos(sprite.rotation*Math.PI/180)*d;sprite.y+=Math.sin(sprite.rotation*Math.PI/180)*d}
     else if(n.startsWith("turn ↻"))sprite.rotation+=num(v[0],15);
@@ -66,13 +68,19 @@
     else if(n.startsWith("set x to"))sprite.x=num(v[0]);
     else if(n.startsWith("change y by"))sprite.y+=num(v[0],10);
     else if(n.startsWith("set y to"))sprite.y=num(v[0]);
+    else if(n==="pen down")sprite.penDown=true;
+    else if(n==="pen up")sprite.penDown=false;
+    else if(n==="erase all")penStrokes=[];
+    else if(n.startsWith("set pen color to"))sprite.penColor=/^#[0-9a-f]{6}$/i.test(v[0])?v[0]:"#ff0000";
+    else if(n.startsWith("set pen size to"))sprite.penSize=Math.max(1,Math.min(30,num(v[0],3)));
+    else if(n.startsWith("change pen size by"))sprite.penSize=Math.max(1,Math.min(30,sprite.penSize+num(v[0],1)));
     else if(n==="show")sprite.visible=true;
     else if(n==="hide")sprite.visible=false;
     else if(n.startsWith("change size by"))sprite.size+=num(v[0],10);
     else if(n.startsWith("set size to"))sprite.size=num(v[0],100);
     else if(n.startsWith("say [")||n.startsWith("think ["))sprite.say=v[0]||"";
     else if(n.startsWith("wait ("))await wait(Math.max(0,Math.min(10,num(v[0],1)))*1000);
-    stageUpdate();await wait(180);
+    if(sprite.penDown&&(sprite.x!==oldX||sprite.y!==oldY))penStrokes.push({x1:oldX,y1:oldY,x2:sprite.x,y2:sprite.y,color:sprite.penColor,size:sprite.penSize});stageUpdate();await wait(180);
    }
    if(status&&running)status.textContent="Preview finished. Add more blocks or run again.";
   }catch(e){if(status)status.textContent="Preview stopped safely."}
@@ -88,7 +96,7 @@
   document.getElementById("dwPreviewFlag").onclick=()=>runProject();
   document.getElementById("dwPreviewStop").onclick=()=>{running=false;const status=document.getElementById("dwRunStatus");if(status)status.textContent="Stopped";};
   document.getElementById("dwBackToEditor").onclick=()=>{running=false;openProjectEditor()};
-  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:""};
+  sprite={x:0,y:0,size:100,visible:true,rotation:0,say:"",penDown:false,penColor:"#ff0000",penSize:3};penStrokes=[];
   stageUpdate();
   runProject();
  }
