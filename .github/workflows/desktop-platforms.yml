@@ -1,70 +1,16 @@
-name: DYNAWAVE macOS and Linux builds
+name: Legacy DYNAWAVE macOS and Linux downloads
 
 on:
+  # Kept for manual recovery only. The cross-platform auto-update workflow
+  # now builds and publishes Windows, macOS, and Linux together.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - 'app/src/main/assets/index.html'
-      - '.github/workflows/desktop-platforms.yml'
 
 permissions:
   contents: write
 
 jobs:
-  macos:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install desktop dependencies
-        working-directory: desktop
-        run: npm install
-      - name: Build macOS DMG
-        working-directory: desktop
-        run: npm run dist:mac
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DYNAWAVE-macOS-Installer
-          path: desktop/dist/*.dmg
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish direct-download release assets
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: DYNAWAVE 1.0.0
-          make_latest: true
-          files: desktop/dist/*.dmg
-          fail_on_unmatched_files: true
-
-  linux:
+  legacy-note:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install desktop dependencies
-        working-directory: desktop
-        run: npm install
-      - name: Build Linux packages
-        working-directory: desktop
-        run: npm run dist:linux
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DYNAWAVE-Linux-Installer
-          path: desktop/dist/*.AppImage
-          if-no-files-found: error
-          retention-days: 30
-      - name: Publish direct-download release asset
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.0
-          name: DYNAWAVE 1.0.0
-          make_latest: true
-          files: desktop/dist/*.AppImage
-          fail_on_unmatched_files: true
+      - name: Explain replacement workflow
+        run: echo "Use the DYNAWAVE desktop builds and automatic updates workflow for current desktop releases."
