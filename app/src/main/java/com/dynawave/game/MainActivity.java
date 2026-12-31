@@ -147,10 +147,12 @@ public class MainActivity extends Activity {
                 connection = (java.net.HttpURLConnection) new java.net.URL(gameUrl + "?t=" + System.currentTimeMillis()).openConnection();
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(20000);
-                String html = readResponse(connection);
+                notifyUpdateProgress(0, "Downloading game update…", true);
+                String html = readResponseWithProgress(connection);
                 if (html.length() < 5000 || !html.toLowerCase().contains("<html")) {
                     throw new Exception("Downloaded game file is incomplete");
                 }
+                notifyUpdateProgress(100, "Applying game update…", true);
                 java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
                 try (java.io.FileOutputStream out = new java.io.FileOutputStream(cache)) {
                     out.write(html.getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -160,10 +162,14 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     if (webView != null) {
                         webView.loadDataWithBaseURL(GAME_BASE, updatedHtml, "text/html", "UTF-8", null);
+                        notifyUpdateProgress(100, "Game updated · APK unchanged", true);
+                        webView.postDelayed(() -> notifyUpdateProgress(100, "", false), 1800);
                         if (manual) notifyUpdateCheck("Game updated to " + gameVersion + ". APK unchanged.");
                     }
                 });
             } catch (Exception e) {
+                notifyUpdateProgress(0, "Update failed · installed game unchanged", true);
+                webView.postDelayed(() -> notifyUpdateProgress(0, "", false), 2600);
                 if (manual) notifyUpdateCheck("Game update failed. Your installed game is unchanged.");
                 // The bundled game remains available offline.
             } finally {
@@ -180,6 +186,40 @@ public class MainActivity extends Activity {
             while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
             return out.toString("UTF-8");
         }
+    }
+
+    private String readResponseWithProgress(java.net.HttpURLConnection connection) throws Exception {
+        int total = connection.getContentLength();
+        int received = 0;
+        int lastPercent = -1;
+        try (java.io.InputStream in = connection.getInputStream();
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) {
+                out.write(buffer, 0, count);
+                received += count;
+                if (total > 0) {
+                    int percent = Math.min(99, (int) ((received * 100L) / total));
+                    if (percent != lastPercent) {
+                        lastPercent = percent;
+                        notifyUpdateProgress(percent, "Downloading game update…", true);
+                    }
+                } else {
+                    notifyUpdateProgress(0, "Downloading game update…", true);
+                }
+            }
+            return out.toString("UTF-8");
+        }
+    }
+
+    private void notifyUpdateProgress(int percent, String label, boolean visible) {
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String script = "if(window.dwNativeUpdateProgress)window.dwNativeUpdateProgress("
+                + percent + "," + JSONObject.quote(label) + "," + visible + ")";
+            webView.evaluateJavascript(script, null);
+        });
     }
 
     private void notifyUpdateCheck(String message) {
