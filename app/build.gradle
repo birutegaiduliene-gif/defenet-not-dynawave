@@ -1,5 +1,11 @@
 plugins { id 'com.android.application' }
 
+def signingStoreFile = System.getenv('DYNawAVE_KEYSTORE_FILE')
+def signingStorePassword = System.getenv('DYNawAVE_KEYSTORE_PASSWORD')
+def signingKeyAlias = System.getenv('DYNawAVE_KEY_ALIAS')
+def signingKeyPassword = System.getenv('DYNawAVE_KEY_PASSWORD')
+def hasReleaseSigning = signingStoreFile && signingStorePassword && signingKeyAlias && signingKeyPassword
+
 android {
     namespace 'com.dynawave.game'
     compileSdk 35
@@ -10,5 +16,25 @@ android {
         targetSdk 35
         versionCode 10
         versionName '1.0.9' // Public update TEST button
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(signingStoreFile)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
     }
 }
