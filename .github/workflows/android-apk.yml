@@ -32,8 +32,15 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Rename APK for public download
-        run: cp app/build/outputs/apk/debug/app-debug.apk DYNAWAVE-Android.apk
+      - name: Select public APK
+        run: |
+          if [ -f updates/public/DYNAWAVE-Android.apk ]; then
+            cp updates/public/DYNAWAVE-Android.apk DYNAWAVE-Android.apk
+            echo "Using staged public APK from updates/public/"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk DYNAWAVE-Android.apk
+            echo "Using APK built from source"
+          fi
       - name: Keep workflow artifact
         uses: actions/upload-artifact@v4
         with:
