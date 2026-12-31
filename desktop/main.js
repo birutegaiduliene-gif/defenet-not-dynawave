@@ -1,7 +1,13 @@
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, dialog } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 
 let mainWindow;
+let updateCheckStarted = false;
+
+autoUpdater.autoDownload = true;
+autoUpdater.autoInstallOnAppQuit = true;
+autoUpdater.allowDowngrade = false;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -48,12 +54,31 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+autoUpdater.on('update-downloaded', () => {
+  // Install silently when the user next exits DYNAWAVE.
+  autoUpdater.quitAndInstall(false, true);
+});
+
+autoUpdater.on('error', (error) => {
+  console.error('DYNAWAVE updater error:', error);
+});
+
 app.whenReady().then(() => {
   app.setAppUserModelId('com.dynawave.desktop');
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+
+  if (process.platform === 'win32' && !app.isPackaged && !updateCheckStarted) {
+    updateCheckStarted = true;
+    console.log('DYNAWAVE updates are disabled in development mode.');
+  } else if (process.platform === 'win32' && !updateCheckStarted) {
+    updateCheckStarted = true;
+    setTimeout(() => autoUpdater.checkForUpdates().catch((error) => {
+      console.error('Could not check for DYNAWAVE updates:', error);
+    }), 5000);
+  }
 });
 
 app.on('window-all-closed', () => {
