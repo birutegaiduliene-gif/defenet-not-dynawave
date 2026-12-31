@@ -243,7 +243,7 @@ input,textarea,select{font-size:16px}
 #dwClassicMenu .classic-footer{text-align:center;color:#aeb6c9;font-size:11px;margin-top:20px}
 #menu .brand-lockup .logo{cursor:pointer}
 /* Keep the avatar tab on mobile; hide DYNA STUDIO on small screens. */
-@media(max-width:900px){#menu .dw-bottom-nav button:nth-child(4){display:none!important}#dwClassicMenu .classic-tile.dwStudioAndroidHidden{display:none!important}}
+@media(max-width:900px){#dwClassicMenu .classic-tile{display:initial}}
 @media(max-width:420px){#dwClassicMenu{padding:16px 13px 28px}#dwClassicMenu .classic-head{gap:11px}#dwClassicMenu .classic-logo{width:56px;height:56px}#dwClassicMenu .classic-tagline{font-size:10px;letter-spacing:2px}}
 
 /* DYNAWAVE Roblox-inspired discovery UI — 2026 */
@@ -393,7 +393,7 @@ input,textarea,select{font-size:16px}
  <div class="classic-grid">
   <button class="classic-tile" onclick="startFPS()"><span>🎯</span><b>DYNAWAVE FPS</b><small>Action arena</small></button>
   <button class="classic-tile" onclick="startSandbox()"><span>🌎</span><b>Sandbox World</b><small>Build and explore</small></button>
-  <button class="classic-tile dwStudioAndroidHidden" onclick="showHubTab('create')"><span>✦</span><b>DYNA STUDIO</b><small>Create experiences</small></button>
+  <button class="classic-tile" onclick="showHubTab('create')"><span>✦</span><b>DYNA STUDIO</b><small>Create experiences</small></button>
   <button class="classic-tile" onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Customize DYNAWAVE</small></button>
  </div>
  <div class="classic-footer">Tap the D logo to return to V2 Beta</div>
@@ -715,12 +715,7 @@ try{setTheme(localStorage.getItem('dwTheme')||'black')}catch(e){setTheme('black'
  };
  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement?.id==='dwChatInput'){e.preventDefault();window.sendDwChat();}});
  window.isDwMobile=function(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.matchMedia('(max-width: 650px)').matches;};
- function hideMobileCreator(){
-  const create=[...document.querySelectorAll('.dw-bottom-nav button')].find(b=>/build|create/i.test(b.textContent));
-  const sync=()=>{const mobile=window.matchMedia('(max-width: 900px)').matches;if(create){create.hidden=mobile;create.setAttribute('aria-hidden',mobile?'true':'false');}const nav=document.querySelector('.dw-bottom-nav');if(nav)nav.style.gridTemplateColumns='repeat('+(mobile?4:5)+',minmax(0,1fr))';};
-  sync();
-  if(!window.__dwMobileCreatorResizeBound){window.addEventListener('resize',sync,{passive:true});window.__dwMobileCreatorResizeBound=true;}
- }
+
  const checks=[
   {re:/\b(?:porn|pornographic|nudity|nude|explicit sex|sexual roleplay)\b/i,issue:'Sexual or explicit content',fix:'Remove the explicit material and replace it with age-appropriate content.'},
   {re:/\b(?:rape|sexual assault|sexual exploitation)\b/i,issue:'Sexual violence or exploitation',fix:'Remove exploitative content and rewrite the scene safely.'},
@@ -806,7 +801,7 @@ window.runDwPublishCheck=function(){
    card.append(title,desc);target.append(card);
   });
  };
- hideMobileCreator();
+ // Build remains available on mobile and desktop.
 })();
 </script>
 
