@@ -3,5 +3,7 @@
   "versionCode": 10,
   "versionName": "1.0.9",
   "apkUrl": "https://github.com/birutegaiduliene-gif/defenet-not-dynawave/releases/download/v1.0.0/DYNAWAVE-Android.apk",
-  "releaseNotes": "Adds a TEST button to manually check for public updates. Newer public APKs download automatically."
+  "releaseNotes": "Game content updates download inside the installed DYNAWAVE app. No APK reinstall for game changes.",
+  "gameVersion": "1.0.0",
+  "gameUrl": "https://raw.githubusercontent.com/birutegaiduliene-gif/defenet-not-dynawave/main/app/src/main/assets/index.html"
 }
