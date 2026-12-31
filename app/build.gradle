@@ -8,7 +8,7 @@ android {
         applicationId 'com.dynawave.game'
         minSdk 23
         targetSdk 35
-        versionCode 9
-        versionName '1.0.8' // Public update TEST button
+        versionCode 10
+        versionName '1.0.9' // Public update TEST button
     }
 }
