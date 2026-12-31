@@ -56,7 +56,17 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage message) {
                 if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                    showDiagnostic("DYNAWAVE JavaScript error", message.message() + " (line " + message.lineNumber() + ")");
+                    String detail = message.message() == null ? "Unknown JavaScript error" : message.message();
+                    // Ignore routine network/library logging; surface actual uncaught code exceptions.
+                    boolean isCodeError = detail.contains("Uncaught")
+                        || detail.contains("SyntaxError")
+                        || detail.contains("ReferenceError")
+                        || detail.contains("TypeError")
+                        || detail.contains("Cannot read properties");
+                    if (isCodeError && !detail.startsWith("[DYNAWAVE]")) {
+                        if (detail.length() > 700) detail = detail.substring(0, 700) + "…";
+                        showDiagnostic("DYNAWAVE JavaScript error", detail + " (line " + message.lineNumber() + ")");
+                    }
                 }
                 return true;
             }
