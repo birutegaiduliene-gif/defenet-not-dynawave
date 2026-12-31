@@ -105,10 +105,23 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams diagnosticParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         root.addView(diagnosticView, diagnosticParams);
         setContentView(root);
-        webView.loadUrl("file:///android_asset/index.html");
+        loadCachedOrBundledGame();
         checkForPublicUpdate(false);
     }
 
+
+    private void loadCachedOrBundledGame() {
+        java.io.File cache = new java.io.File(getFilesDir(), "dynawave-game.html");
+        if (cache.isFile() && cache.length() > 5000) {
+            try {
+                byte[] bytes = java.nio.file.Files.readAllBytes(cache.toPath());
+                String html = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+                webView.loadDataWithBaseURL(GAME_BASE, html, "text/html", "UTF-8", null);
+                return;
+            } catch (Exception ignored) {}
+        }
+        webView.loadUrl("file:///android_asset/index.html");
+    }
 
     // The Android shell stays installed. Only the HTML game is refreshed from the public repo.
     private void checkForPublicUpdate(boolean manual) {
