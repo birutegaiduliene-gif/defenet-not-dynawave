@@ -41,8 +41,10 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
-                view.evaluateJavascript("(function(){var m=document.getElementById('menu');if(m){m.classList.remove('hidden');if(getComputedStyle(m).display==='none')m.style.display='block';}var r=document.getElementById('dwStartupRecovery');if(m&&m.getBoundingClientRect().height>0&&r)r.style.display='none';return m?('menu height='+Math.round(m.getBoundingClientRect().height)):'menu element missing';})()", value -> {
-                    if (value != null && value.contains("missing")) showDiagnostic("DYNAWAVE startup check", value);
+                // WebView calls this for iframe navigations too. Only inspect the app's top-level document.
+                if (url == null || !url.startsWith("file:///android_asset/index.html")) return;
+                view.evaluateJavascript("(function(){var m=document.getElementById('menu');if(m){m.classList.remove('hidden');if(getComputedStyle(m).display==='none')m.style.display='block';}var r=document.getElementById('dwStartupRecovery');if(m&&m.getBoundingClientRect().height>0&&r)r.style.display='none';return m?('menu height='+Math.round(m.getBoundingClientRect().height)):'main document has no menu element';})()", value -> {
+                    if (value != null && value.contains("no menu element")) showDiagnostic("DYNAWAVE startup check", value);
                 });
             }
 
