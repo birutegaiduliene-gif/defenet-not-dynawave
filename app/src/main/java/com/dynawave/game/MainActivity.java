@@ -128,7 +128,11 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams diagnosticParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
         root.addView(diagnosticView, diagnosticParams);
         setContentView(root);
-        registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(updateReceiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+        }
         webView.loadUrl("file:///android_asset/index.html");
         checkForPublicUpdate();
     }
