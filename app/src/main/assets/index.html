@@ -952,5 +952,27 @@ button:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.25)}
 
 <script>
 </script>
+
+<style id="dw-native-download-bar-style">
+#dwNativeDownloadBar{position:fixed;z-index:10001;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:12px 14px;border:1px solid #f5ca2866;border-radius:15px;background:#111b2bea;box-shadow:0 10px 30px #0008;color:#fff;display:none;backdrop-filter:blur(14px)}
+#dwNativeDownloadBar.show{display:block}
+#dwNativeDownloadBar .dw-download-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;font-weight:800;margin-bottom:8px}
+#dwNativeDownloadBar .dw-download-percent{color:#f5ca28;font-variant-numeric:tabular-nums}
+#dwNativeDownloadTrack{height:7px;border-radius:99px;background:#ffffff25;overflow:hidden}
+#dwNativeDownloadFill{height:100%;width:0;background:linear-gradient(90deg,#f5ca28,#f39b32);border-radius:99px;transition:width .15s ease}
+</style>
+<script id="dw-native-download-bar">
+(function(){
+ window.dwNativeUpdateProgress=function(percent,label,visible){
+  let bar=document.getElementById('dwNativeDownloadBar');
+  if(!bar){bar=document.createElement('div');bar.id='dwNativeDownloadBar';bar.setAttribute('role','status');bar.innerHTML='<div class="dw-download-head"><span id="dwNativeDownloadLabel">Downloading game update…</span><span class="dw-download-percent" id="dwNativeDownloadPercent">0%</span></div><div id="dwNativeDownloadTrack"><div id="dwNativeDownloadFill"></div></div>';document.body.appendChild(bar);}
+  const p=Math.max(0,Math.min(100,Number(percent)||0));
+  const l=document.getElementById('dwNativeDownloadLabel'),v=document.getElementById('dwNativeDownloadPercent'),f=document.getElementById('dwNativeDownloadFill');
+  if(l)l.textContent=label||'Downloading game update…';if(v)v.textContent=p+'%';if(f)f.style.width=p+'%';
+  bar.classList.toggle('show',!!visible);
+  if(!visible)bar.setAttribute('aria-hidden','true');else bar.setAttribute('aria-hidden','false');
+ };
+})();
+</script>
 </body>
 </html>
