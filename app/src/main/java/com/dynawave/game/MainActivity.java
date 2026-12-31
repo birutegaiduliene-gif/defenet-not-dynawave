@@ -42,13 +42,22 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 if (url == null || !url.startsWith("file:///android_asset/index.html")) return;
-                String check = "(function(){var m=document.getElementById('menu'),r=document.getElementById('dwStartupRecovery');if(m){m.classList.remove('hidden');m.style.setProperty('display','block','important');m.style.setProperty('visibility','visible','important');m.style.setProperty('opacity','1','important');}var h=m?Math.round(m.getBoundingClientRect().height):0;if(m&&h>0){if(r)r.style.display='none';return 'OK: home visible, height='+h;}var b=document.body;return 'HOME NOT VISIBLE | menu='+!!m+' | height='+h+' | ready='+document.readyState+' | title='+document.title+' | body='+(b?b.innerText.slice(0,500):'NO BODY')+' | ids='+Array.from(document.querySelectorAll('[id]')).slice(0,35).map(x=>x.id).join(',');})()";
-                view.evaluateJavascript(check, value -> {
-                    if (value != null && !value.contains("OK: home visible")) showDiagnostic("DYNAWAVE startup diagnostics", value);
-                });
-                view.postDelayed(() -> view.evaluateJavascript(check, value -> {
-                    if (value != null && !value.contains("OK: home visible")) showDiagnostic("DYNAWAVE delayed startup check", value);
-                }), 1200);
+                String check = "(function(){var m=document.getElementById('menu'),r=document.getElementById('dwStartupRecovery'),g=document.getElementById('game'),a=document.getElementById('auth'),sp=document.getElementById('settingsPanel'),c=document.getElementById('dwChatPanel');if(m){m.classList.remove('hidden');m.style.setProperty('display','block','important');m.style.setProperty('visibility','visible','important');m.style.setProperty('opacity','1','important');}if(g)g.style.display='none';if(a)a.classList.add('hidden');if(sp)sp.classList.add('hidden');if(c)c.classList.add('hidden');var hero=m&&m.querySelector('.welcome-row'),nav=m&&m.querySelector('.dw-bottom-nav'),h=m?Math.round(m.getBoundingClientRect().height):0,hh=hero?Math.round(hero.getBoundingClientRect().height):0,nh=nav?Math.round(nav.getBoundingClientRect().height):0;var ok=!!(m&&hero&&nav&&h>0&&hh>0);if(ok){if(r)r.style.setProperty('display','none','important');return 'HOME_OK | menu='+h+' | hero='+hh+' | nav='+nh+' | multiplayer='+!!window.io+' (not required for home)';}var b=document.body;return 'HOME_CONTENT_MISSING | menu='+!!m+' | hero='+!!hero+' | nav='+!!nav+' | height='+h+' | heroHeight='+hh+' | ready='+document.readyState+' | title='+document.title+' | multiplayerLibrary='+!!window.io+' (connection is separate) | body='+(b?b.innerText.slice(0,700):'NO BODY')+' | ids='+Array.from(document.querySelectorAll('[id]')).slice(0,45).map(x=>x.id).join(',');})()";
+                final int[] attempts = {0};
+                Runnable[] verify = new Runnable[1];
+                verify[0] = () -> {
+                    attempts[0]++;
+                    view.evaluateJavascript(check, value -> {
+                        if (value != null && value.contains("HOME_OK")) {
+                            if (diagnosticView != null) diagnosticView.setVisibility(TextView.GONE);
+                        } else if (attempts[0] < 4) {
+                            view.postDelayed(verify[0], 650);
+                        } else {
+                            showDiagnostic("DYNAWAVE home-screen check (multiplayer is separate)", value == null ? "No result from the home-screen check." : value);
+                        }
+                    });
+                };
+                view.postDelayed(verify[0], 250);
             }
 
             @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request, android.webkit.WebResourceError error) {
