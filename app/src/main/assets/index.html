@@ -467,7 +467,49 @@ function logout(){localStorage.removeItem('dwUser');document.getElementById('acc
 let scene,camera,renderer,clock,raycaster,running=false,mode='fps',score=0,health=100,enemies=[],playerModel=null,yaw=0,pitch=0,keys={},lastShot=0,lastDamage=0,dragging=false,lastX=0,lastY=0,joyX=0,joyY=0,joyPointer=null,playerY=1.7,colliders=[],dwCameraDistance=8,dwAvatarRenderer=null,dwAvatarScene=null,dwAvatarCamera=null,dwAvatarModel=null,dwAvatarFrame=0,dwAvatarColor=0xf5ca28;
 function startFPS(){dwUnlockAchievement('arena_player');launch('fps')}function startSandbox(){launch('sandbox')}
 function setScreenMode(game){try{if(window.DYNAWAVE&&window.DYNAWAVE.setOrientation){window.DYNAWAVE.setOrientation(game?'landscape':'portrait');return}}catch(e){}try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock(game?'landscape':'portrait').catch(()=>{})}catch(e){}}
-function launch(which){const loading=document.getElementById('dwGameLoading'),loadingText=document.getElementById('dwGameLoadingText');if(loading){loading.classList.add('active');loadingText.textContent='Loading your experience...'}document.getElementById('game').style.display='block';document.getElementById('menu').classList.add('hidden');document.getElementById('auth').classList.add('hidden');document.getElementById('dwPauseOverlay').style.display='none';document.getElementById('dwCameraZoom').style.display=which==='sandbox'?'flex':'none';setTimeout(()=>{try{if(!window.THREE)throw new Error('Three.js did not load. Check your internet connection.');mode=which;setScreenMode(true);if(window.joinDwGameServer)window.joinDwGameServer(which);if(!renderer)init();reloadWorld();updateGameAdminVisibility();refreshGameDynex();document.getElementById('gameAdminPanel').classList.add('hidden');running=true;clock.start();renderer.setAnimationLoop(loop);if(loading)loading.classList.remove('active')}catch(error){if(loading){loadingText.textContent=error.message;setTimeout(()=>loading.classList.remove('active'),1800)}else alert(error.message);document.getElementById('game').style.display='none';document.getElementById('menu').classList.remove('hidden')}},700)}
+let dwLaunchSequence=0;
+function launch(which){
+ const sequence=++dwLaunchSequence;
+ const loading=document.getElementById('dwGameLoading');
+ const loadingText=document.getElementById('dwGameLoadingText');
+ const game=document.getElementById('game');
+ const menu=document.getElementById('menu');
+ const hideLoading=()=>{if(sequence===dwLaunchSequence&&loading)loading.classList.remove('active');};
+ if(loading){loading.classList.add('active');loading.style.pointerEvents='none';if(loadingText)loadingText.textContent='Loading your experience...';}
+ game.style.display='block';
+ menu.classList.add('hidden');
+ document.getElementById('auth').classList.add('hidden');
+ document.getElementById('dwPauseOverlay').style.display='none';
+ document.getElementById('dwCameraZoom').style.display=which==='sandbox'?'flex':'none';
+ // A safety timeout prevents a failed renderer or slow device from leaving a full-screen blocker.
+ const loadingWatchdog=setTimeout(hideLoading,3500);
+ setTimeout(()=>{
+  try{
+   if(!window.THREE)throw new Error('Three.js did not load. Check your internet connection.');
+   mode=which;
+   setScreenMode(true);
+   if(window.joinDwGameServer)window.joinDwGameServer(which);
+   if(!renderer)init();
+   reloadWorld();
+   updateGameAdminVisibility();
+   refreshGameDynex();
+   document.getElementById('gameAdminPanel').classList.add('hidden');
+   running=true;
+   clock.start();
+   renderer.setAnimationLoop(loop);
+   clearTimeout(loadingWatchdog);
+   hideLoading();
+  }catch(error){
+   clearTimeout(loadingWatchdog);
+   if(loadingText)loadingText.textContent=error&&error.message?error.message:'Unable to start this experience.';
+   setTimeout(hideLoading,900);
+   running=false;
+   if(renderer)renderer.setAnimationLoop(null);
+   game.style.display='none';
+   menu.classList.remove('hidden');
+  }
+ },250);
+}
 function exitGame(){document.getElementById('dwPauseOverlay').style.display='none';if(window.leaveDwGameServer)window.leaveDwGameServer();keys={};dragging=false;resetJoystick();running=false;if(renderer)renderer.setAnimationLoop(null);setScreenMode(false);resetJoystick();document.getElementById('game').style.display='none';document.getElementById('gameAdminPanel').classList.add('hidden');if(localStorage.getItem('dwUser'))showAccount();else document.getElementById('menu').classList.remove('hidden')}
 function pauseDwGame(){if(!running)return;running=false;keys={};dragging=false;resetJoystick();if(renderer)renderer.setAnimationLoop(null);document.getElementById('dwPauseOverlay').style.display='flex';}
 function resumeDwGame(){if(running)return;document.getElementById('dwPauseOverlay').style.display='none';running=true;clock.start();renderer.setAnimationLoop(loop);}
