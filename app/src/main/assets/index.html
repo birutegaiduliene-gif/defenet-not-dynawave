@@ -530,7 +530,7 @@ function launch(which){
   }
  },250);
 }
-function exitGame(){document.getElementById('dwPauseOverlay').style.display='none';if(window.leaveDwGameServer)window.leaveDwGameServer();keys={};dragging=false;resetJoystick();running=false;if(renderer)renderer.setAnimationLoop(null);setScreenMode(false);resetJoystick();document.getElementById('game').style.display='none';document.getElementById('gameAdminPanel').classList.add('hidden');if(localStorage.getItem('dwUser'))showAccount();renderDwDailyQuests();else document.getElementById('menu').classList.remove('hidden')}
+function exitGame(){document.getElementById('dwPauseOverlay').style.display='none';if(window.leaveDwGameServer)window.leaveDwGameServer();keys={};dragging=false;resetJoystick();running=false;if(renderer)renderer.setAnimationLoop(null);setScreenMode(false);resetJoystick();document.getElementById('game').style.display='none';document.getElementById('gameAdminPanel').classList.add('hidden');if(localStorage.getItem('dwUser'))showAccount();else document.getElementById('menu').classList.remove('hidden')}
 function pauseDwGame(){if(!running)return;running=false;keys={};dragging=false;resetJoystick();if(renderer)renderer.setAnimationLoop(null);document.getElementById('dwPauseOverlay').style.display='flex';}
 function resumeDwGame(){if(running)return;document.getElementById('dwPauseOverlay').style.display='none';running=true;clock.start();renderer.setAnimationLoop(loop);}
 function respawnDwGame(){if(!scene||!renderer)return;document.getElementById('dwPauseOverlay').style.display='none';running=true;reloadWorld();health=100;score=0;updateHUD();clock.start();renderer.setAnimationLoop(loop);}
@@ -1067,6 +1067,7 @@ button:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.25)}
   if(!visible)bar.setAttribute('aria-hidden','true');else bar.setAttribute('aria-hidden','false');
  };
 })();
+renderDwDailyQuests();
 </script>
 </body>
 </html>
