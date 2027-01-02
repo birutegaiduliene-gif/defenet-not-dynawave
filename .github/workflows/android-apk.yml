@@ -33,7 +33,7 @@ jobs:
           import tempfile
 
           html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script\\s*>', html, re.IGNORECASE)
+          scripts = re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script\s*>', html, re.IGNORECASE)
           checked = 0
           with tempfile.TemporaryDirectory() as temp:
               for number, script in enumerate(scripts, 1):
