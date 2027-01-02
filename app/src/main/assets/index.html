@@ -645,8 +645,14 @@ function showDwFeature(which){
  }else if(which==='creator'){
   let saved=null;try{saved=JSON.parse(localStorage.getItem('dwBuildLastScene')||'null')}catch(e){}
   const count=saved&&Array.isArray(saved.objects)?saved.objects.length:0;
-  extra.innerHTML='<div class="eyebrow">CREATOR DASHBOARD</div><h2>Your creations</h2><p class="note">A quick view of your saved work on this device. Public publishing and cloud creator stats are not connected yet.</p><div class="grid"><div class="tile"><span>🧱</span><b>'+(count?'1 saved project':'No saved projects')+'</b><small>'+(count?count+' editable parts':'Open Build to create your first world')+'</small></div><div class="tile"><span>🌐</span><b>Publishing</b><small>Cloud publishing connection pending</small></div></div><button class="primary" style="margin-top:14px" onclick="showHubTab(&quot;create&quot;)">Open Creator</button><button class="tile" style="width:100%;margin-top:8px" onclick="showDwFeature(&quot;achievements&quot;)">View achievements</button>';
+  extra.innerHTML='<div class="eyebrow">CREATOR DASHBOARD</div><h2>Your creations</h2><p class="note">A quick view of your saved work on this device. Public publishing and cloud creator stats are not connected yet.</p><div class="grid"><div class="tile"><span>🧱</span><b>'+(count?'1 saved project':'No saved projects')+'</b><small>'+(count?count+' editable parts':'Open Build to create your first world')+'</small></div><div class="tile"><span>🌐</span><b>Publishing</b><small id="dwCreatorCloudStatus">Checking public creator stats…</small></div></div><button class="primary" style="margin-top:14px" onclick="showHubTab(&quot;create&quot;)">Open Creator</button><button class="tile" style="width:100%;margin-top:8px" onclick="showDwFeature(&quot;achievements&quot;)">View achievements</button>';
+  refreshDwCreatorDashboard();
  }
+}
+async function refreshDwCreatorDashboard(){
+ const status=document.getElementById("dwCreatorCloudStatus");if(!status)return;
+ try{const response=await fetch("https://dynaserver.onrender.com/api/published-games",{cache:"no-store"});if(!response.ok)throw new Error("Publishing service unavailable");const data=await response.json();const games=Array.isArray(data.games)?data.games:[];status.textContent=games.length+" public experience"+(games.length===1?"":"s")+" on DYNAWAVE Discover";}
+ catch(_){status.textContent="Public creator stats are temporarily unavailable."}
 }
 function dwAddFriend(){const input=document.getElementById('dwFriendName'),name=(input?.value||'').trim();if(!name){showDwUpdateToast('Enter a username first.');return}if(name.toLowerCase()===(localStorage.getItem('dwUser')||'guest').toLowerCase()){showDwUpdateToast('You cannot add yourself.');return}const a=dwLocalList('dwFriends');if(a.some(x=>x.toLowerCase()===name.toLowerCase())){showDwUpdateToast('That friend is already on your list.');return}a.push(name);dwSaveList('dwFriends',a);showDwFeature('friends');}
 function dwRemoveFriend(i){const a=dwLocalList('dwFriends');a.splice(i,1);dwSaveList('dwFriends',a);showDwFeature('friends');}
