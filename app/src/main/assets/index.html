@@ -393,7 +393,7 @@ input,textarea,select{font-size:16px}
  <div class="classic-grid">
   <button class="classic-tile" onclick="startFPS()"><span>🎯</span><b>DYNAWAVE FPS</b><small>Action arena</small></button>
   <button class="classic-tile" onclick="startSandbox()"><span>🌎</span><b>Sandbox World</b><small>Build and explore</small></button>
-  <button class="classic-tile" onclick="showHubTab('create')"><span>✦</span><b>DYNA STUDIO</b><small>Create experiences</small></button>
+  <button class="classic-tile" onclick="showHubTab(&quot;create&quot;)"><span>✦</span><b>DYNA STUDIO</b><small>Create experiences</small></button>
   <button class="classic-tile" onclick="openSettings()"><span>⚙</span><b>Settings</b><small>Customize DYNAWAVE</small></button>
  </div>
  <div class="classic-footer">Tap the D logo to return to V2 Beta</div>
@@ -645,7 +645,7 @@ function showDwFeature(which){
  }else if(which==='creator'){
   let saved=null;try{saved=JSON.parse(localStorage.getItem('dwBuildLastScene')||'null')}catch(e){}
   const count=saved&&Array.isArray(saved.objects)?saved.objects.length:0;
-  extra.innerHTML='<div class="eyebrow">CREATOR DASHBOARD</div><h2>Your creations</h2><p class="note">A quick view of your saved work on this device. Public publishing and cloud creator stats are not connected yet.</p><div class="grid"><div class="tile"><span>🧱</span><b>'+(count?'1 saved project':'No saved projects')+'</b><small>'+(count?count+' editable parts':'Open Build to create your first world')+'</small></div><div class="tile"><span>🌐</span><b>Publishing</b><small>Cloud publishing connection pending</small></div></div><button class="primary" style="margin-top:14px" onclick="showHubTab('create')">Open Creator</button><button class="tile" style="width:100%;margin-top:8px" onclick="showDwFeature(&quot;achievements&quot;)">View achievements</button>';
+  extra.innerHTML='<div class="eyebrow">CREATOR DASHBOARD</div><h2>Your creations</h2><p class="note">A quick view of your saved work on this device. Public publishing and cloud creator stats are not connected yet.</p><div class="grid"><div class="tile"><span>🧱</span><b>'+(count?'1 saved project':'No saved projects')+'</b><small>'+(count?count+' editable parts':'Open Build to create your first world')+'</small></div><div class="tile"><span>🌐</span><b>Publishing</b><small>Cloud publishing connection pending</small></div></div><button class="primary" style="margin-top:14px" onclick="showHubTab(&quot;create&quot;)">Open Creator</button><button class="tile" style="width:100%;margin-top:8px" onclick="showDwFeature(&quot;achievements&quot;)">View achievements</button>';
  }
 }
 function dwAddFriend(){const input=document.getElementById('dwFriendName'),name=(input?.value||'').trim();if(!name){showDwUpdateToast('Enter a username first.');return}if(name.toLowerCase()===(localStorage.getItem('dwUser')||'guest').toLowerCase()){showDwUpdateToast('You cannot add yourself.');return}const a=dwLocalList('dwFriends');if(a.some(x=>x.toLowerCase()===name.toLowerCase())){showDwUpdateToast('That friend is already on your list.');return}a.push(name);dwSaveList('dwFriends',a);showDwFeature('friends');}
